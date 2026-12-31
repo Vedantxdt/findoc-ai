@@ -1,0 +1,12 @@
+# Render.com Blueprint — repo connect karo, ye file padh ke service ban jayegi.
+# Free plan: pehla request slow hoga (service so jati hai), ye normal hai.
+services:
+  - type: web
+    name: findoc-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      # Optional: LLM jawab ke liye. Bina key ke extractive mode chalta hai.
+      - key: GEMINI_API_KEY
+        sync: false

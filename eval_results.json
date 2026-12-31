@@ -1,0 +1,907 @@
+{
+  "summary": {
+    "total_questions": 50,
+    "passed": 50,
+    "accuracy_pct": 100.0,
+    "answerable_total": 40,
+    "answerable_passed": 40,
+    "answerable_accuracy_pct": 100.0,
+    "refusal_total": 10,
+    "refusal_correct": 10,
+    "refusal_correctness_pct": 100.0,
+    "avg_response_ms": 3.6,
+    "median_response_ms": 3.4,
+    "max_response_ms": 6.0,
+    "by_category": {
+      "compare": {
+        "total": 8,
+        "passed": 8,
+        "pct": 100.0
+      },
+      "english": {
+        "total": 14,
+        "passed": 14,
+        "pct": 100.0
+      },
+      "hindi": {
+        "total": 10,
+        "passed": 10,
+        "pct": 100.0
+      },
+      "hinglish": {
+        "total": 8,
+        "passed": 8,
+        "pct": 100.0
+      },
+      "unanswerable": {
+        "total": 10,
+        "passed": 10,
+        "pct": 100.0
+      }
+    },
+    "note": "Sample/fictional documents par test. Extractive mode, bina API key."
+  },
+  "results": [
+    {
+      "n": 1,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "What was the total revenue of the company?",
+      "expected": [
+        "4,820"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.351,
+      "ms": 5.1,
+      "answer": "Revenue growth was driven mainly by the engineering products division, which contributed 58 percent of total sales. During the financial year 2025-26, the company reported total revenue of Rs 4,820 crore, compared to Rs 4,105 crore in the previous year. Customer concentration is another key risk: th",
+      "citation_pages": [
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "n": 2,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "What dividend per share did the Board recommend?",
+      "expected": [
+        "6"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.223,
+      "ms": 3.5,
+      "answer": "The Board of Directors recommends a dividend of Rs 6 per equity share for the financial year 2025-26.",
+      "citation_pages": [
+        1
+      ]
+    },
+    {
+      "n": 3,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "How many people did the company employ?",
+      "expected": [
+        "12,400"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.317,
+      "ms": 3.1,
+      "answer": "The company employed 12,400 people as of 31 March 2026. Rs 6 per equity share for the financial year 2025-26. Capital expenditure during the year stood at Rs 410 crore, largely towards the new Pune manufacturing facility which became operational in January 2026.",
+      "citation_pages": [
+        1
+      ]
+    },
+    {
+      "n": 4,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "What was the capital expenditure during the year?",
+      "expected": [
+        "410"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.384,
+      "ms": 3.1,
+      "answer": "Capital expenditure during the year stood at Rs 410 crore, largely towards the new Pune manufacturing facility which became operational in January 2026. erm loans of Rs 190 crore during the year. During the financial year 2025-26, the company reported total revenue of Rs 4,820 crore, compared to Rs ",
+      "citation_pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "n": 5,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "By how much did export revenue increase?",
+      "expected": [
+        "21"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.24,
+      "ms": 3.6,
+      "answer": "Export revenue increased by 21 percent year on year as demand recovered in Southeast Asian markets. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit margin (%) 1",
+      "citation_pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "n": 6,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "What was the operating profit EBITDA?",
+      "expected": [
+        "812"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.376,
+      "ms": 3.1,
+      "answer": "Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit margin (%) 10.1 9.1 Total debt (Rs crore) 1,150 1,340 Cash and bank balance (Rs crore) 620 455 Net profit after ",
+      "citation_pages": [
+        2
+      ]
+    },
+    {
+      "n": 7,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "What was the net profit margin?",
+      "expected": [
+        "10.1"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.563,
+      "ms": 3.1,
+      "answer": "The net profit margin improved to 10.1 percent because raw material costs fell and the product mix shifted towards higher margin exports. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs ",
+      "citation_pages": [
+        2,
+        3
+      ]
+    },
+    {
+      "n": 8,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "What was the total debt of the company?",
+      "expected": [
+        "1,150"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.258,
+      "ms": 3.6,
+      "answer": "Total debt reduced to Rs 1,150 crore as the company repaid long term loans of Rs 190 crore during the year. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit marg",
+      "citation_pages": [
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "n": 9,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "What was the cash and bank balance?",
+      "expected": [
+        "620"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.159,
+      "ms": 3.1,
+      "answer": "Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit margin (%) 10.1 9.1 Total debt (Rs crore) 1,150 1,340 Cash and bank balance (Rs crore) 620 455 Net profit after ",
+      "citation_pages": [
+        2
+      ]
+    },
+    {
+      "n": 10,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "Steel and aluminium form what percent of input cost?",
+      "expected": [
+        "46"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.245,
+      "ms": 3.1,
+      "answer": "Steel and aluminium together form 46 percent of total input cost, so a sharp rise in metal prices can directly reduce operating margins. To reduce this risk, the company added 28 new customers during the year and plans to expand in the Middle East market in 2026-27. Risk Factors The principal risks ",
+      "citation_pages": [
+        3
+      ]
+    },
+    {
+      "n": 11,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "Top five customers account for what percent of revenue?",
+      "expected": [
+        "41"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.379,
+      "ms": 3.7,
+      "answer": "Customer concentration is another key risk: the top five customers account for 41 percent of total revenue. About 34 percent of revenue is billed in US dollars, which exposes the company to exchange rate risk. Revenue growth was driven mainly by the engineering products division, which contributed 5",
+      "citation_pages": [
+        3,
+        1
+      ]
+    },
+    {
+      "n": 12,
+      "category": "english",
+      "doc": "annual-report-sample.pdf",
+      "question": "How many new customers were added during the year?",
+      "expected": [
+        "28"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.315,
+      "ms": 3.3,
+      "answer": "To reduce this risk, the company added 28 new customers during the year and plans to expand in the Middle East market in 2026-27. ded 28 new customers during the year and plans to expand in the Middle East market in 2026-27. Capital expenditure during the year stood at Rs 410 crore, largely towards ",
+      "citation_pages": [
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "n": 13,
+      "category": "english",
+      "doc": "gst-notice-sample.pdf",
+      "question": "What is the total demand raised in this notice?",
+      "expected": [
+        "3,90,475"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.507,
+      "ms": 2.9,
+      "answer": "Demand Summary Particulars Amount (Rs) Section Excess ITC to be reversed 3,17,450 Section 73 Interest payable 41,280 Section 50 Penalty proposed 31,745 Section 73(9) Total demand 3,90,475 The total demand raised in this notice is Rs 3,90,475, comprising tax of Rs 3,17,450, interest of Rs 41,280 and ",
+      "citation_pages": [
+        2
+      ]
+    },
+    {
+      "n": 14,
+      "category": "english",
+      "doc": "tds-circular-sample.pdf",
+      "question": "What is the TDS rate on professional fees under Section 194J?",
+      "expected": [
+        "10"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.516,
+      "ms": 4.5,
+      "answer": "Rate Chart Nature of payment Section TDS rate Salary 192 Slab rate Interest other than securities 194A 10 percent Contractor payments 194C 1 percent / 2 percent Commission or brokerage 194H 2 percent Rent of building 194-I 10 percent Professional fees 194J 10 percent Technical services fees 194J 2 p",
+      "citation_pages": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "n": 15,
+      "category": "hindi",
+      "doc": "annual-report-sample.pdf",
+      "question": "कंपनी का मुनाफा कितना था?",
+      "expected": [
+        "486"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.424,
+      "ms": 3.6,
+      "answer": "The net profit margin improved to 10.1 percent because raw material costs fell and the product mix shifted towards higher margin exports. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs ",
+      "citation_pages": [
+        2,
+        1
+      ]
+    },
+    {
+      "n": 16,
+      "category": "hindi",
+      "doc": "annual-report-sample.pdf",
+      "question": "कंपनी की आय कितनी थी?",
+      "expected": [
+        "4,820"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.319,
+      "ms": 3.5,
+      "answer": "Revenue growth was driven mainly by the engineering products division, which contributed 58 percent of total sales. Export revenue increased by 21 percent year on year as demand recovered in Southeast Asian markets. During the financial year 2025-26, the company reported total revenue of Rs 4,820 cr",
+      "citation_pages": [
+        1,
+        3
+      ]
+    },
+    {
+      "n": 17,
+      "category": "hindi",
+      "doc": "annual-report-sample.pdf",
+      "question": "कंपनी पर कर्ज कितना था?",
+      "expected": [
+        "1,150"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.266,
+      "ms": 4.4,
+      "answer": "Total debt reduced to Rs 1,150 crore as the company repaid long term loans of Rs 190 crore during the year. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit marg",
+      "citation_pages": [
+        2
+      ]
+    },
+    {
+      "n": 18,
+      "category": "hindi",
+      "doc": "annual-report-sample.pdf",
+      "question": "लाभांश कितना दिया गया?",
+      "expected": [
+        "6"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.325,
+      "ms": 3.4,
+      "answer": "The net profit margin improved to 10.1 percent because raw material costs fell and the product mix shifted towards higher margin exports. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs ",
+      "citation_pages": [
+        2
+      ]
+    },
+    {
+      "n": 19,
+      "category": "hindi",
+      "doc": "annual-report-sample.pdf",
+      "question": "कर्मचारी कितने थे?",
+      "expected": [
+        "12,400"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.214,
+      "ms": 3.3,
+      "answer": "The company employed 12,400 people as of 31 March 2026. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit margin (%) 10.1 9.1 Total debt (Rs crore) 1,150 1,340 Ca",
+      "citation_pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "n": 20,
+      "category": "hindi",
+      "doc": "annual-report-sample.pdf",
+      "question": "निर्यात कितना बढ़ा?",
+      "expected": [
+        "21"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.178,
+      "ms": 3.3,
+      "answer": "Export revenue increased by 21 percent year on year as demand recovered in Southeast Asian markets. Revenue growth was driven mainly by the engineering products division, which contributed 58 percent of total sales. The company employed 12,400 people as of 31 March 2026.",
+      "citation_pages": [
+        1
+      ]
+    },
+    {
+      "n": 21,
+      "category": "hindi",
+      "doc": "gst-notice-sample.pdf",
+      "question": "जुर्माना कितना लगाया गया है?",
+      "expected": [
+        "31,745"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.257,
+      "ms": 3.1,
+      "answer": "If the tax and interest are paid within 30 days of issue of this notice, no penalty shall be payable as per Section 73(8) of the CGST Act. Demand Summary Particulars Amount (Rs) Section Excess ITC to be reversed 3,17,450 Section 73 Interest payable 41,280 Section 50 Penalty proposed 31,745 Section 7",
+      "citation_pages": [
+        2,
+        1
+      ]
+    },
+    {
+      "n": 22,
+      "category": "hindi",
+      "doc": "gst-notice-sample.pdf",
+      "question": "सुनवाई की तारीख क्या है?",
+      "expected": [
+        "22 January 2027"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.289,
+      "ms": 3.1,
+      "answer": "If no reply is received by the due date, the case will be decided ex-parte on the basis of records available with the department. Reply and Hearing Your written reply to this notice must reach the undersigned on or before 15 January 2027. A personal hearing is fixed on 22 January 2027 at 11:00 AM at",
+      "citation_pages": [
+        3
+      ]
+    },
+    {
+      "n": 23,
+      "category": "hindi",
+      "doc": "tds-circular-sample.pdf",
+      "question": "कटौती की दर क्या है किराए पर?",
+      "expected": [
+        "10"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.426,
+      "ms": 4.4,
+      "answer": "Rate Chart Nature of payment Section TDS rate Salary 192 Slab rate Interest other than securities 194A 10 percent Contractor payments 194C 1 percent / 2 percent Commission or brokerage 194H 2 percent Rent of building 194-I 10 percent Professional fees 194J 10 percent Technical services fees 194J 2 p",
+      "citation_pages": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "n": 24,
+      "category": "hindi",
+      "doc": "annual-report-fy25-sample.pdf",
+      "question": "पिछले साल कंपनी का मुनाफा कितना था?",
+      "expected": [
+        "372"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.285,
+      "ms": 3.8,
+      "answer": "The net profit margin improved to 9.1 percent on better capacity utilisation, though raw material costs remained high. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit after tax (Rs crore) 372 298 Net ",
+      "citation_pages": [
+        2,
+        1
+      ]
+    },
+    {
+      "n": 25,
+      "category": "hinglish",
+      "doc": "annual-report-sample.pdf",
+      "question": "Company ka munafa kitna tha?",
+      "expected": [
+        "486"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.424,
+      "ms": 3.4,
+      "answer": "The net profit margin improved to 10.1 percent because raw material costs fell and the product mix shifted towards higher margin exports. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs ",
+      "citation_pages": [
+        2,
+        1
+      ]
+    },
+    {
+      "n": 26,
+      "category": "hinglish",
+      "doc": "annual-report-sample.pdf",
+      "question": "Company ki kamai kitni thi?",
+      "expected": [
+        "4,820"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.319,
+      "ms": 3.6,
+      "answer": "Revenue growth was driven mainly by the engineering products division, which contributed 58 percent of total sales. Export revenue increased by 21 percent year on year as demand recovered in Southeast Asian markets. During the financial year 2025-26, the company reported total revenue of Rs 4,820 cr",
+      "citation_pages": [
+        1,
+        3
+      ]
+    },
+    {
+      "n": 27,
+      "category": "hinglish",
+      "doc": "annual-report-sample.pdf",
+      "question": "Karz kitna bacha hai company par?",
+      "expected": [
+        "1,150"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.304,
+      "ms": 2.8,
+      "answer": "Total debt reduced to Rs 1,150 crore as the company repaid long term loans of Rs 190 crore during the year. erm loans of Rs 190 crore during the year. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit a",
+      "citation_pages": [
+        2
+      ]
+    },
+    {
+      "n": 28,
+      "category": "hinglish",
+      "doc": "gst-notice-sample.pdf",
+      "question": "Reply bhejne ki last date kya hai?",
+      "expected": [
+        "15 January 2027"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.443,
+      "ms": 3.0,
+      "answer": "If no reply is received by the due date, the case will be decided ex-parte on the basis of records available with the department. Reply and Hearing Your written reply to this notice must reach the undersigned on or before 15 January 2027. Documents to be submitted with the reply include purchase reg",
+      "citation_pages": [
+        3
+      ]
+    },
+    {
+      "n": 29,
+      "category": "hinglish",
+      "doc": "gst-notice-sample.pdf",
+      "question": "Total demand kitna hai notice me?",
+      "expected": [
+        "3,90,475"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.507,
+      "ms": 3.6,
+      "answer": "Demand Summary Particulars Amount (Rs) Section Excess ITC to be reversed 3,17,450 Section 73 Interest payable 41,280 Section 50 Penalty proposed 31,745 Section 73(9) Total demand 3,90,475 The total demand raised in this notice is Rs 3,90,475, comprising tax of Rs 3,17,450, interest of Rs 41,280 and ",
+      "citation_pages": [
+        2
+      ]
+    },
+    {
+      "n": 30,
+      "category": "hinglish",
+      "doc": "gst-notice-sample.pdf",
+      "question": "Jurmana kitna lagega?",
+      "expected": [
+        "31,745"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.257,
+      "ms": 3.3,
+      "answer": "If the tax and interest are paid within 30 days of issue of this notice, no penalty shall be payable as per Section 73(8) of the CGST Act. Demand Summary Particulars Amount (Rs) Section Excess ITC to be reversed 3,17,450 Section 73 Interest payable 41,280 Section 50 Penalty proposed 31,745 Section 7",
+      "citation_pages": [
+        2,
+        1
+      ]
+    },
+    {
+      "n": 31,
+      "category": "hinglish",
+      "doc": "tds-circular-sample.pdf",
+      "question": "Professional fees par katauti kitni hai?",
+      "expected": [
+        "10"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.274,
+      "ms": 3.3,
+      "answer": "Rate Chart Nature of payment Section TDS rate Salary 192 Slab rate Interest other than securities 194A 10 percent Contractor payments 194C 1 percent / 2 percent Commission or brokerage 194H 2 percent Rent of building 194-I 10 percent Professional fees 194J 10 percent Technical services fees 194J 2 p",
+      "citation_pages": [
+        2,
+        3
+      ]
+    },
+    {
+      "n": 32,
+      "category": "hinglish",
+      "doc": "tds-circular-sample.pdf",
+      "question": "PAN nahi diya to katauti kitni hogi?",
+      "expected": [
+        "20"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.251,
+      "ms": 3.4,
+      "answer": "Where the deductee does not furnish PAN, tax must be deducted at the higher rate of 20 percent under Section 206AA. Late filing of the quarterly TDS statement attracts a fee of Rs 200 per day under Section 234E, subject to a maximum of the tax deductible amount. Consequences of Default If tax is not",
+      "citation_pages": [
+        3
+      ]
+    },
+    {
+      "n": 33,
+      "category": "compare",
+      "doc": "compare",
+      "question": "What was the total revenue in both years?",
+      "expected": [
+        "4,105",
+        "4,820"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.374,
+      "ms": 6.0,
+      "answer": "annual-report-fy25-sample.pdf: During the financial year 2024-25, the company reported total revenue of Rs 4,105 crore, compared to Rs 3,640 crore in the previous year. Revenue growth was led by domestic demand, while export revenue increased by 12 percent year on year. Customer concentration is ano",
+      "citation_pages": [
+        1,
+        3,
+        2,
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "n": 34,
+      "category": "compare",
+      "doc": "compare",
+      "question": "What was the net profit in both years?",
+      "expected": [
+        "372",
+        "486"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.561,
+      "ms": 4.4,
+      "answer": "annual-report-fy25-sample.pdf: The net profit margin improved to 9.1 percent on better capacity utilisation, though raw material costs remained high. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit af",
+      "citation_pages": [
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "n": 35,
+      "category": "compare",
+      "doc": "compare",
+      "question": "Dono saal me company ka munafa kitna tha?",
+      "expected": [
+        "372",
+        "486"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.273,
+      "ms": 4.9,
+      "answer": "annual-report-fy25-sample.pdf: The net profit margin improved to 9.1 percent on better capacity utilisation, though raw material costs remained high. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit af",
+      "citation_pages": [
+        1,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "n": 36,
+      "category": "compare",
+      "doc": "compare",
+      "question": "दोनों साल की आय कितनी थी?",
+      "expected": [
+        "4,105",
+        "4,820"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.315,
+      "ms": 5.3,
+      "answer": "annual-report-fy25-sample.pdf: Revenue growth was led by domestic demand, while export revenue increased by 12 percent year on year. During the financial year 2024-25, the company reported total revenue of Rs 4,105 crore, compared to Rs 3,640 crore in the previous year. The engineering products divi",
+      "citation_pages": [
+        1,
+        1
+      ]
+    },
+    {
+      "n": 37,
+      "category": "compare",
+      "doc": "compare",
+      "question": "What was the total debt in both years?",
+      "expected": [
+        "1,340",
+        "1,150"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.252,
+      "ms": 5.2,
+      "answer": "annual-report-fy25-sample.pdf: Total debt stood at Rs 1,340 crore after repayment of long term loans of Rs 80 crore during the year. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit after tax (Rs crore",
+      "citation_pages": [
+        2,
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "n": 38,
+      "category": "compare",
+      "doc": "compare",
+      "question": "How many employees were there in both years?",
+      "expected": [
+        "11,800",
+        "12,400"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.308,
+      "ms": 4.8,
+      "answer": "annual-report-fy25-sample.pdf: The company employed 11,800 people as of 31 March 2025. Capital expenditure during the year stood at Rs 355 crore, mainly towards construction of the new Pune manufacturing facility. The Board of Directors recommends a dividend of Rs 5 per equity share for the financia",
+      "citation_pages": [
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "n": 39,
+      "category": "compare",
+      "doc": "compare",
+      "question": "What dividend was recommended in both years?",
+      "expected": [
+        "5",
+        "6"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.244,
+      "ms": 4.1,
+      "answer": "annual-report-fy25-sample.pdf: The Board of Directors recommends a dividend of Rs 5 per equity share for the financial year 2024-25. Revenue growth was led by domestic demand, while export revenue increased by 12 percent year on year. During the financial year 2024-25, the company reported total rev",
+      "citation_pages": [
+        1,
+        1
+      ]
+    },
+    {
+      "n": 40,
+      "category": "compare",
+      "doc": "compare",
+      "question": "Dono saal me karz kitna tha?",
+      "expected": [
+        "1,340",
+        "1,150"
+      ],
+      "passed": true,
+      "found": true,
+      "confidence": 0.233,
+      "ms": 4.3,
+      "answer": "annual-report-fy25-sample.pdf: Total debt stood at Rs 1,340 crore after repayment of long term loans of Rs 80 crore during the year. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit after tax (Rs crore",
+      "citation_pages": [
+        1,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "n": 41,
+      "category": "unanswerable",
+      "doc": "annual-report-sample.pdf",
+      "question": "What is the capital of France?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.2,
+      "ms": 2.5,
+      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "citation_pages": []
+    },
+    {
+      "n": 42,
+      "category": "unanswerable",
+      "doc": "annual-report-sample.pdf",
+      "question": "Who won the cricket world cup?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.0,
+      "ms": 3.4,
+      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "citation_pages": []
+    },
+    {
+      "n": 43,
+      "category": "unanswerable",
+      "doc": "annual-report-sample.pdf",
+      "question": "What is the share price today?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.148,
+      "ms": 2.9,
+      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "citation_pages": []
+    },
+    {
+      "n": 44,
+      "category": "unanswerable",
+      "doc": "annual-report-sample.pdf",
+      "question": "कंपनी के CEO का नाम क्या है?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.207,
+      "ms": 2.6,
+      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "citation_pages": []
+    },
+    {
+      "n": 45,
+      "category": "unanswerable",
+      "doc": "gst-notice-sample.pdf",
+      "question": "What is the weather in Mumbai tomorrow?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.125,
+      "ms": 2.8,
+      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "citation_pages": []
+    },
+    {
+      "n": 46,
+      "category": "unanswerable",
+      "doc": "gst-notice-sample.pdf",
+      "question": "Mera PAN card number kya hai?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.0,
+      "ms": 2.8,
+      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "citation_pages": []
+    },
+    {
+      "n": 47,
+      "category": "unanswerable",
+      "doc": "tds-circular-sample.pdf",
+      "question": "Income tax slab for senior citizens kya hai?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.162,
+      "ms": 2.8,
+      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "citation_pages": []
+    },
+    {
+      "n": 48,
+      "category": "unanswerable",
+      "doc": "tds-circular-sample.pdf",
+      "question": "How do I file my personal ITR online?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.0,
+      "ms": 2.5,
+      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "citation_pages": []
+    },
+    {
+      "n": 49,
+      "category": "unanswerable",
+      "doc": "compare",
+      "question": "What is the capital of France?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.231,
+      "ms": 3.6,
+      "answer": "Dono documents me iska jawab nahi mila. Main guess nahi karunga.",
+      "citation_pages": []
+    },
+    {
+      "n": 50,
+      "category": "unanswerable",
+      "doc": "compare",
+      "question": "Dono saal me share price kitna tha?",
+      "expected": [],
+      "passed": true,
+      "found": false,
+      "confidence": 0.238,
+      "ms": 3.3,
+      "answer": "Dono documents me iska jawab nahi mila. Main guess nahi karunga.",
+      "citation_pages": []
+    }
+  ]
+}

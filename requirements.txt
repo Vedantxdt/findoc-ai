@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pypdf
+scikit-learn
+numpy
+python-multipart
+reportlab
+# Optional, semantic search ke liye (bina iske TF-IDF chalta hai):
+# sentence-transformers

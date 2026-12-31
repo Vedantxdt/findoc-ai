@@ -209,8 +209,12 @@ function setDoc(d){
 }
 
 async function useSample(name){
-  const r = await fetch("/samples/" + name, {method:"POST"});
-  setDoc(await r.json());
+  try{
+    const r = await fetch("/load-sample/" + name, {method:"POST"});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || "Sample load fail hua.");
+    setDoc(d);
+  }catch(e){ alert("Sample load nahi hua: " + e.message); }
 }
 
 async function upload(file){
@@ -301,8 +305,10 @@ $("cmpSampleA").onchange = () => { cmpDocA = null; $("cmpFileA").value = ""; };
 $("cmpSampleB").onchange = () => { cmpDocB = null; $("cmpFileB").value = ""; };
 
 async function loadSampleId(name){
-  const r = await fetch("/samples/" + name, {method:"POST"});
-  return (await r.json()).doc_id;
+  const r = await fetch("/load-sample/" + name, {method:"POST"});
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.detail || "Sample load fail hua: " + name);
+  return d.doc_id;
 }
 
 const fmt = v => v == null ? "—" :

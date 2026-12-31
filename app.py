@@ -6,7 +6,9 @@ Endpoints:
   GET  /health      -> server zinda hai ya nahi
   GET  /samples     -> ready sample documents ki list
   POST /upload      -> PDF upload, index banao, doc_id do
-  POST /samples/{name} -> sample document load karo
+  POST /load-sample/{name} -> sample document load karo
+  (note: /samples/{name} nahi — Vercel samples/*.pdf ko static file
+   samajh ke route rok deta hai, 405 aata hai)
   POST /ask         -> {doc_id, question} -> jawab + page proof
   POST /compare     -> {doc_id_a, doc_id_b} -> metrics side-by-side + % farak
   POST /compare/ask -> ek sawaal, dono documents se jawab + dono ke proof
@@ -89,7 +91,7 @@ def samples():
                         for f in files]}
 
 
-@app.post("/samples/{name}")
+@app.post("/load-sample/{name}")
 def load_sample(name: str):
     path = SAMPLES_DIR / name
     if not path.is_file() or path.parent != SAMPLES_DIR:

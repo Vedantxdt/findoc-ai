@@ -26,7 +26,7 @@ BASE = Path(__file__).parent
 DOCS = {}
 for name in ["annual-report-sample.pdf", "annual-report-fy25-sample.pdf",
              "gst-notice-sample.pdf", "tds-circular-sample.pdf"]:
-    DOCS[name] = client.post(f"/samples/{name}").json()["doc_id"]
+    DOCS[name] = client.post(f"/load-sample/{name}").json()["doc_id"]
 
 AR = "annual-report-sample.pdf"        # FY 2025-26
 AR25 = "annual-report-fy25-sample.pdf"  # FY 2024-25

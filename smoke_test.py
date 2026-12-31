@@ -23,7 +23,7 @@ check("health", health["status"] == "ok", str(health))
 samples = client.get("/samples").json()["samples"]
 check("samples list", len(samples) == 4, str([s["name"] for s in samples]))
 
-doc = client.post("/samples/annual-report-sample.pdf").json()
+doc = client.post("/load-sample/annual-report-sample.pdf").json()
 check("sample load", doc["pages"] == 3 and doc["chunks"] > 0, str(doc))
 
 # 1. English sawaal
@@ -60,7 +60,7 @@ print("   citations pages:", [c["page"] for c in r["citations"]])
 check("upload + date answer", r["found"] and "15 January 2027" in r["answer"])
 
 # 5. Compare mode: FY 2024-25 (A) vs FY 2025-26 (B), table se numbers
-old = client.post("/samples/annual-report-fy25-sample.pdf").json()
+old = client.post("/load-sample/annual-report-fy25-sample.pdf").json()
 check("fy25 sample load", old["pages"] == 3 and "revenue" in old["metrics_found"],
       str(old["metrics_found"]))
 cmp_r = client.post("/compare", json={"doc_id_a": old["doc_id"],

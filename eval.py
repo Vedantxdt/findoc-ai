@@ -1,13 +1,13 @@
 """
-FinDoc AI evaluation — 50 sawaal, asli numbers, koi sajawat nahi.
+FinDoc AI evaluation — 50 questions, real numbers, no decoration.
 
 Run: python eval.py
-Output: eval_report.md (insaan ke padhne ke liye) + eval_results.json
+Output: eval_report.md (human-readable) + eval_results.json
 
-Sawaal 4 sample PDFs se hain (sab SAMPLE/fictional). Categories:
-english, hindi (Devanagari), hinglish, compare, unanswerable (mana karna chahiye).
-Har answerable sawaal ke expected shabd/number pehle se likhe hain —
-jawab me wo mile tabhi PASS. Unanswerable me found=False tabhi PASS.
+Questions cover the 4 sample PDFs (all SAMPLE/fictional). Categories:
+english, hindi (Devanagari), hinglish, compare, unanswerable (must refuse).
+Expected words/numbers for answerable questions are written in advance;
+PASS only if they appear in the answer. Unanswerable: PASS only if found=False.
 """
 
 import json
@@ -33,8 +33,8 @@ AR25 = "annual-report-fy25-sample.pdf"  # FY 2024-25
 GST = "gst-notice-sample.pdf"
 TDS = "tds-circular-sample.pdf"
 
-# (category, doc, question, expected substrings — sab milne chahiye)
-# doc = "compare" matlab FY25 vs FY26 dono se jawab
+# (category, doc, question, expected substrings — all must appear)
+# doc = "compare" means answers from both FY25 and FY26
 QUESTIONS = [
     # ---- English (14) ----
     ("english", AR, "What was the total revenue of the company?", ["4,820"]),
@@ -154,7 +154,7 @@ summary = {
               "pct": round(100 * sum(r["passed"] for r in rs) / len(rs), 1)}
         for cat, rs in sorted(by_cat.items())
     },
-    "note": "Sample/fictional documents par test. Extractive mode, bina API key.",
+    "note": "Tested on sample/fictional documents. Extractive mode, no API key.",
 }
 
 (BASE / "eval_results.json").write_text(
@@ -162,23 +162,23 @@ summary = {
                ensure_ascii=False, indent=2))
 
 lines = [
-    "# FinDoc AI — Evaluation Report (50 sawaal)",
+    "# FinDoc AI — Evaluation Report (50 questions)",
     "",
-    "4 sample documents (sab SAMPLE/fictional) par test. Bina API key,",
-    "extractive mode. Har answerable sawaal ke expected number pehle se",
-    "likhe the; jawab me wo mila tabhi PASS. Unanswerable sawaal me",
-    "system ne mana kiya tabhi PASS — guess karna FAIL hai.",
+    "Tested on 4 sample documents (all SAMPLE/fictional). No API key,",
+    "extractive mode. Expected numbers for answerable questions were",
+    "written in advance; PASS only if they appear in the answer. For",
+    "unanswerable questions, PASS only if the system refuses — guessing is a FAIL.",
     "",
-    "> Imaandari wali baat: ye 3-page ke chhote sample documents hain,",
-    "> isliye score uncha hai. Asli 200-page annual report par score",
-    "> kam hoga. Ye number sirf is test set ke liye hai.",
+    "> Honest caveat: these are small 3-page sample documents, which is",
+    "> why the score is high. On a real 200-page annual report the score",
+    "> will be lower. These numbers apply to this test set only.",
     "",
     "## Headline numbers",
     "",
     f"- **Overall accuracy: {summary['passed']}/{total} = {summary['accuracy_pct']}%**",
-    f"- Answerable sawaal: {summary['answerable_passed']}/{summary['answerable_total']}"
+    f"- Answerable questions: {summary['answerable_passed']}/{summary['answerable_total']}"
     f" = {summary['answerable_accuracy_pct']}%",
-    f"- **Refusal correctness (galat jawab roke): {summary['refusal_correct']}/"
+    f"- **Refusal correctness (wrong answers blocked): {summary['refusal_correct']}/"
     f"{summary['refusal_total']} = {summary['refusal_correctness_pct']}%**",
     f"- Avg response time: {summary['avg_response_ms']} ms"
     f" (median {summary['median_response_ms']} ms, max {summary['max_response_ms']} ms)",
@@ -192,23 +192,23 @@ for cat, s in summary["by_category"].items():
     lines.append(f"| {cat} | {s['passed']} | {s['total']} | {s['pct']}% |")
 
 fails = [r for r in results if not r["passed"]]
-lines += ["", "## Fail hue sawaal (chhupaya nahi hai)", ""]
+lines += ["", "## Failed questions (nothing hidden)", ""]
 if fails:
     for r in fails:
         lines.append(f"- #{r['n']} [{r['category']}] {r['question']} "
                      f"— expected {r['expected']}, found={r['found']}, "
                      f"confidence={r['confidence']}")
 else:
-    lines.append("- Koi nahi. Sab 50 pass.")
+    lines.append("- None. All 50 passed.")
 
-lines += ["", "## Saare sawaal", "",
-          "| # | Category | Sawaal | Result | Confidence | ms |",
+lines += ["", "## All questions", "",
+          "| # | Category | Question | Result | Confidence | ms |",
           "|---|---|---|---|---|---|"]
 for r in results:
     lines.append(f"| {r['n']} | {r['category']} | {r['question']} | "
                  f"{'PASS' if r['passed'] else 'FAIL'} | {r['confidence']} | {r['ms']} |")
-lines += ["", "Dubara chalane ke liye: `python eval.py` "
-          "(raw data `eval_results.json` me hai).", ""]
+lines += ["", "To run again: `python eval.py` "
+          "(raw data is in `eval_results.json`).", ""]
 
 (BASE / "eval_report.md").write_text("\n".join(lines))
 print("\n", json.dumps(summary, ensure_ascii=False, indent=2))

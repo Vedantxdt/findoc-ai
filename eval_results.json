@@ -9,9 +9,9 @@
     "refusal_total": 10,
     "refusal_correct": 10,
     "refusal_correctness_pct": 100.0,
-    "avg_response_ms": 3.7,
-    "median_response_ms": 3.5,
-    "max_response_ms": 6.4,
+    "avg_response_ms": 3.5,
+    "median_response_ms": 3.2,
+    "max_response_ms": 5.8,
     "by_category": {
       "compare": {
         "total": 8,
@@ -39,7 +39,7 @@
         "pct": 100.0
       }
     },
-    "note": "Sample/fictional documents par test. Extractive mode, bina API key."
+    "note": "Tested on sample/fictional documents. Extractive mode, no API key."
   },
   "results": [
     {
@@ -53,7 +53,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.351,
-      "ms": 5.1,
+      "ms": 5.0,
       "answer": "Revenue growth was driven mainly by the engineering products division, which contributed 58 percent of total sales. During the financial year 2025-26, the company reported total revenue of Rs 4,820 crore, compared to Rs 4,105 crore in the previous year. Customer concentration is another key risk: th",
       "citation_pages": [
         1,
@@ -72,7 +72,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.223,
-      "ms": 3.7,
+      "ms": 3.3,
       "answer": "The Board of Directors recommends a dividend of Rs 6 per equity share for the financial year 2025-26.",
       "citation_pages": [
         1
@@ -89,7 +89,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.317,
-      "ms": 3.2,
+      "ms": 2.9,
       "answer": "The company employed 12,400 people as of 31 March 2026. Rs 6 per equity share for the financial year 2025-26. Capital expenditure during the year stood at Rs 410 crore, largely towards the new Pune manufacturing facility which became operational in January 2026.",
       "citation_pages": [
         1
@@ -106,7 +106,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.384,
-      "ms": 2.7,
+      "ms": 3.1,
       "answer": "Capital expenditure during the year stood at Rs 410 crore, largely towards the new Pune manufacturing facility which became operational in January 2026. erm loans of Rs 190 crore during the year. During the financial year 2025-26, the company reported total revenue of Rs 4,820 crore, compared to Rs ",
       "citation_pages": [
         1,
@@ -124,7 +124,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.24,
-      "ms": 3.6,
+      "ms": 3.1,
       "answer": "Export revenue increased by 21 percent year on year as demand recovered in Southeast Asian markets. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit margin (%) 1",
       "citation_pages": [
         1,
@@ -142,7 +142,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.376,
-      "ms": 2.9,
+      "ms": 3.2,
       "answer": "Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit margin (%) 10.1 9.1 Total debt (Rs crore) 1,150 1,340 Cash and bank balance (Rs crore) 620 455 Net profit after ",
       "citation_pages": [
         2
@@ -159,7 +159,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.563,
-      "ms": 2.8,
+      "ms": 3.1,
       "answer": "The net profit margin improved to 10.1 percent because raw material costs fell and the product mix shifted towards higher margin exports. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs ",
       "citation_pages": [
         2,
@@ -177,7 +177,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.258,
-      "ms": 3.6,
+      "ms": 3.5,
       "answer": "Total debt reduced to Rs 1,150 crore as the company repaid long term loans of Rs 190 crore during the year. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit marg",
       "citation_pages": [
         2,
@@ -196,7 +196,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.159,
-      "ms": 4.1,
+      "ms": 2.9,
       "answer": "Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit margin (%) 10.1 9.1 Total debt (Rs crore) 1,150 1,340 Cash and bank balance (Rs crore) 620 455 Net profit after ",
       "citation_pages": [
         2
@@ -230,7 +230,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.379,
-      "ms": 4.4,
+      "ms": 3.5,
       "answer": "Customer concentration is another key risk: the top five customers account for 41 percent of total revenue. About 34 percent of revenue is billed in US dollars, which exposes the company to exchange rate risk. Revenue growth was driven mainly by the engineering products division, which contributed 5",
       "citation_pages": [
         3,
@@ -248,7 +248,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.315,
-      "ms": 3.2,
+      "ms": 4.0,
       "answer": "To reduce this risk, the company added 28 new customers during the year and plans to expand in the Middle East market in 2026-27. ded 28 new customers during the year and plans to expand in the Middle East market in 2026-27. Capital expenditure during the year stood at Rs 410 crore, largely towards ",
       "citation_pages": [
         3,
@@ -267,7 +267,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.507,
-      "ms": 3.2,
+      "ms": 3.0,
       "answer": "Demand Summary Particulars Amount (Rs) Section Excess ITC to be reversed 3,17,450 Section 73 Interest payable 41,280 Section 50 Penalty proposed 31,745 Section 73(9) Total demand 3,90,475 The total demand raised in this notice is Rs 3,90,475, comprising tax of Rs 3,17,450, interest of Rs 41,280 and ",
       "citation_pages": [
         2
@@ -284,7 +284,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.516,
-      "ms": 5.2,
+      "ms": 3.7,
       "answer": "Rate Chart Nature of payment Section TDS rate Salary 192 Slab rate Interest other than securities 194A 10 percent Contractor payments 194C 1 percent / 2 percent Commission or brokerage 194H 2 percent Rent of building 194-I 10 percent Professional fees 194J 10 percent Technical services fees 194J 2 p",
       "citation_pages": [
         2,
@@ -303,7 +303,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.424,
-      "ms": 3.0,
+      "ms": 3.3,
       "answer": "The net profit margin improved to 10.1 percent because raw material costs fell and the product mix shifted towards higher margin exports. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs ",
       "citation_pages": [
         2,
@@ -321,7 +321,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.319,
-      "ms": 3.2,
+      "ms": 3.3,
       "answer": "Revenue growth was driven mainly by the engineering products division, which contributed 58 percent of total sales. Export revenue increased by 21 percent year on year as demand recovered in Southeast Asian markets. During the financial year 2025-26, the company reported total revenue of Rs 4,820 cr",
       "citation_pages": [
         1,
@@ -339,7 +339,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.266,
-      "ms": 5.7,
+      "ms": 2.9,
       "answer": "Total debt reduced to Rs 1,150 crore as the company repaid long term loans of Rs 190 crore during the year. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit marg",
       "citation_pages": [
         2
@@ -356,7 +356,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.325,
-      "ms": 5.8,
+      "ms": 3.0,
       "answer": "The net profit margin improved to 10.1 percent because raw material costs fell and the product mix shifted towards higher margin exports. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs ",
       "citation_pages": [
         2
@@ -373,7 +373,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.214,
-      "ms": 4.1,
+      "ms": 3.3,
       "answer": "The company employed 12,400 people as of 31 March 2026. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs crore) 486 372 Net profit margin (%) 10.1 9.1 Total debt (Rs crore) 1,150 1,340 Ca",
       "citation_pages": [
         1,
@@ -391,7 +391,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.178,
-      "ms": 4.5,
+      "ms": 4.0,
       "answer": "Export revenue increased by 21 percent year on year as demand recovered in Southeast Asian markets. Revenue growth was driven mainly by the engineering products division, which contributed 58 percent of total sales. The company employed 12,400 people as of 31 March 2026.",
       "citation_pages": [
         1
@@ -408,7 +408,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.257,
-      "ms": 4.0,
+      "ms": 3.3,
       "answer": "If the tax and interest are paid within 30 days of issue of this notice, no penalty shall be payable as per Section 73(8) of the CGST Act. Demand Summary Particulars Amount (Rs) Section Excess ITC to be reversed 3,17,450 Section 73 Interest payable 41,280 Section 50 Penalty proposed 31,745 Section 7",
       "citation_pages": [
         2,
@@ -426,7 +426,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.289,
-      "ms": 3.7,
+      "ms": 3.1,
       "answer": "If no reply is received by the due date, the case will be decided ex-parte on the basis of records available with the department. Reply and Hearing Your written reply to this notice must reach the undersigned on or before 15 January 2027. A personal hearing is fixed on 22 January 2027 at 11:00 AM at",
       "citation_pages": [
         3
@@ -443,7 +443,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.426,
-      "ms": 3.7,
+      "ms": 3.0,
       "answer": "Rate Chart Nature of payment Section TDS rate Salary 192 Slab rate Interest other than securities 194A 10 percent Contractor payments 194C 1 percent / 2 percent Commission or brokerage 194H 2 percent Rent of building 194-I 10 percent Professional fees 194J 10 percent Technical services fees 194J 2 p",
       "citation_pages": [
         2,
@@ -462,7 +462,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.285,
-      "ms": 4.2,
+      "ms": 4.0,
       "answer": "The net profit margin improved to 9.1 percent on better capacity utilisation, though raw material costs remained high. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit after tax (Rs crore) 372 298 Net ",
       "citation_pages": [
         2,
@@ -480,7 +480,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.424,
-      "ms": 3.3,
+      "ms": 2.9,
       "answer": "The net profit margin improved to 10.1 percent because raw material costs fell and the product mix shifted towards higher margin exports. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit after tax (Rs ",
       "citation_pages": [
         2,
@@ -498,7 +498,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.319,
-      "ms": 3.8,
+      "ms": 4.4,
       "answer": "Revenue growth was driven mainly by the engineering products division, which contributed 58 percent of total sales. Export revenue increased by 21 percent year on year as demand recovered in Southeast Asian markets. During the financial year 2025-26, the company reported total revenue of Rs 4,820 cr",
       "citation_pages": [
         1,
@@ -516,7 +516,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.304,
-      "ms": 3.1,
+      "ms": 2.5,
       "answer": "Total debt reduced to Rs 1,150 crore as the company repaid long term loans of Rs 190 crore during the year. erm loans of Rs 190 crore during the year. Financial Highlights Particulars FY 2025-26 FY 2024-25 Total revenue (Rs crore) 4,820 4,105 Operating profit / EBITDA (Rs crore) 812 655 Net profit a",
       "citation_pages": [
         2
@@ -533,7 +533,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.443,
-      "ms": 3.5,
+      "ms": 3.2,
       "answer": "If no reply is received by the due date, the case will be decided ex-parte on the basis of records available with the department. Reply and Hearing Your written reply to this notice must reach the undersigned on or before 15 January 2027. Documents to be submitted with the reply include purchase reg",
       "citation_pages": [
         3
@@ -550,7 +550,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.507,
-      "ms": 2.7,
+      "ms": 2.6,
       "answer": "Demand Summary Particulars Amount (Rs) Section Excess ITC to be reversed 3,17,450 Section 73 Interest payable 41,280 Section 50 Penalty proposed 31,745 Section 73(9) Total demand 3,90,475 The total demand raised in this notice is Rs 3,90,475, comprising tax of Rs 3,17,450, interest of Rs 41,280 and ",
       "citation_pages": [
         2
@@ -567,7 +567,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.257,
-      "ms": 3.6,
+      "ms": 3.1,
       "answer": "If the tax and interest are paid within 30 days of issue of this notice, no penalty shall be payable as per Section 73(8) of the CGST Act. Demand Summary Particulars Amount (Rs) Section Excess ITC to be reversed 3,17,450 Section 73 Interest payable 41,280 Section 50 Penalty proposed 31,745 Section 7",
       "citation_pages": [
         2,
@@ -585,7 +585,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.274,
-      "ms": 3.9,
+      "ms": 5.5,
       "answer": "Rate Chart Nature of payment Section TDS rate Salary 192 Slab rate Interest other than securities 194A 10 percent Contractor payments 194C 1 percent / 2 percent Commission or brokerage 194H 2 percent Rent of building 194-I 10 percent Professional fees 194J 10 percent Technical services fees 194J 2 p",
       "citation_pages": [
         2,
@@ -603,7 +603,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.251,
-      "ms": 2.9,
+      "ms": 5.4,
       "answer": "Where the deductee does not furnish PAN, tax must be deducted at the higher rate of 20 percent under Section 206AA. Late filing of the quarterly TDS statement attracts a fee of Rs 200 per day under Section 234E, subject to a maximum of the tax deductible amount. Consequences of Default If tax is not",
       "citation_pages": [
         3
@@ -621,7 +621,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.374,
-      "ms": 6.4,
+      "ms": 5.8,
       "answer": "annual-report-fy25-sample.pdf: During the financial year 2024-25, the company reported total revenue of Rs 4,105 crore, compared to Rs 3,640 crore in the previous year. Revenue growth was led by domestic demand, while export revenue increased by 12 percent year on year. Customer concentration is ano",
       "citation_pages": [
         1,
@@ -644,7 +644,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.561,
-      "ms": 4.3,
+      "ms": 5.5,
       "answer": "annual-report-fy25-sample.pdf: The net profit margin improved to 9.1 percent on better capacity utilisation, though raw material costs remained high. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit af",
       "citation_pages": [
         2,
@@ -664,7 +664,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.273,
-      "ms": 4.2,
+      "ms": 5.3,
       "answer": "annual-report-fy25-sample.pdf: The net profit margin improved to 9.1 percent on better capacity utilisation, though raw material costs remained high. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit af",
       "citation_pages": [
         1,
@@ -685,7 +685,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.315,
-      "ms": 4.4,
+      "ms": 4.0,
       "answer": "annual-report-fy25-sample.pdf: Revenue growth was led by domestic demand, while export revenue increased by 12 percent year on year. During the financial year 2024-25, the company reported total revenue of Rs 4,105 crore, compared to Rs 3,640 crore in the previous year. The engineering products divi",
       "citation_pages": [
         1,
@@ -704,7 +704,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.252,
-      "ms": 4.0,
+      "ms": 4.6,
       "answer": "annual-report-fy25-sample.pdf: Total debt stood at Rs 1,340 crore after repayment of long term loans of Rs 80 crore during the year. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit after tax (Rs crore",
       "citation_pages": [
         2,
@@ -725,7 +725,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.308,
-      "ms": 3.8,
+      "ms": 5.2,
       "answer": "annual-report-fy25-sample.pdf: The company employed 11,800 people as of 31 March 2025. Capital expenditure during the year stood at Rs 355 crore, mainly towards construction of the new Pune manufacturing facility. The Board of Directors recommends a dividend of Rs 5 per equity share for the financia",
       "citation_pages": [
         1,
@@ -745,7 +745,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.244,
-      "ms": 3.4,
+      "ms": 3.5,
       "answer": "annual-report-fy25-sample.pdf: The Board of Directors recommends a dividend of Rs 5 per equity share for the financial year 2024-25. Revenue growth was led by domestic demand, while export revenue increased by 12 percent year on year. During the financial year 2024-25, the company reported total rev",
       "citation_pages": [
         1,
@@ -764,7 +764,7 @@
       "passed": true,
       "found": true,
       "confidence": 0.233,
-      "ms": 4.5,
+      "ms": 3.7,
       "answer": "annual-report-fy25-sample.pdf: Total debt stood at Rs 1,340 crore after repayment of long term loans of Rs 80 crore during the year. Financial Highlights Particulars FY 2024-25 FY 2023-24 Total revenue (Rs crore) 4,105 3,640 Operating profit / EBITDA (Rs crore) 655 560 Net profit after tax (Rs crore",
       "citation_pages": [
         1,
@@ -782,8 +782,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.2,
-      "ms": 3.2,
-      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "ms": 2.3,
+      "answer": "I could not find the answer in this document. I will not guess — please ask something the document covers.",
       "citation_pages": []
     },
     {
@@ -795,8 +795,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.0,
-      "ms": 2.7,
-      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "ms": 2.4,
+      "answer": "I could not find the answer in this document. I will not guess — please ask something the document covers.",
       "citation_pages": []
     },
     {
@@ -808,8 +808,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.148,
-      "ms": 2.4,
-      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "ms": 2.2,
+      "answer": "I could not find the answer in this document. I will not guess — please ask something the document covers.",
       "citation_pages": []
     },
     {
@@ -821,8 +821,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.207,
-      "ms": 3.1,
-      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "ms": 2.7,
+      "answer": "I could not find the answer in this document. I will not guess — please ask something the document covers.",
       "citation_pages": []
     },
     {
@@ -834,8 +834,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.125,
-      "ms": 2.7,
-      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "ms": 2.5,
+      "answer": "I could not find the answer in this document. I will not guess — please ask something the document covers.",
       "citation_pages": []
     },
     {
@@ -847,8 +847,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.0,
-      "ms": 2.7,
-      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "ms": 3.2,
+      "answer": "I could not find the answer in this document. I will not guess — please ask something the document covers.",
       "citation_pages": []
     },
     {
@@ -860,8 +860,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.162,
-      "ms": 2.9,
-      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "ms": 2.1,
+      "answer": "I could not find the answer in this document. I will not guess — please ask something the document covers.",
       "citation_pages": []
     },
     {
@@ -873,8 +873,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.0,
-      "ms": 3.2,
-      "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — sawaal document se juda hua poochho.",
+      "ms": 2.6,
+      "answer": "I could not find the answer in this document. I will not guess — please ask something the document covers.",
       "citation_pages": []
     },
     {
@@ -886,8 +886,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.231,
-      "ms": 2.7,
-      "answer": "Dono documents me iska jawab nahi mila. Main guess nahi karunga.",
+      "ms": 3.2,
+      "answer": "I could not find the answer in either document. I will not guess.",
       "citation_pages": []
     },
     {
@@ -899,8 +899,8 @@
       "passed": true,
       "found": false,
       "confidence": 0.238,
-      "ms": 3.2,
-      "answer": "Dono documents me iska jawab nahi mila. Main guess nahi karunga.",
+      "ms": 2.8,
+      "answer": "I could not find the answer in either document. I will not guess.",
       "citation_pages": []
     }
   ]

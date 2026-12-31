@@ -1,10 +1,10 @@
 """
 FinDoc AI — RAG core.
 
-Pipeline (interview me yahi samjhana hai):
-  PDF -> page-wise text -> chhote tukde (chunks) -> vectors (embeddings)
-  Sawaal -> vector -> sabse milte-julte chunks (cosine similarity)
-  -> unhi chunks se jawab + page number proof. Proof nahi, to jawab nahi.
+Pipeline:
+  PDF -> page-wise text -> chunks -> vectors (TF-IDF)
+  Question -> vector -> closest chunks (cosine similarity)
+  -> answer from those chunks + page-number proof. No proof, no answer.
 """
 
 import io
@@ -17,14 +17,14 @@ from collections import Counter
 
 from pypdf import PdfReader
 
-# Isse kam similarity = document me jawab nahi mila. Guess karne se achha
-# hai saaf bol do "nahi mila". Yehi is project ki sabse badi baat hai.
+# Below this similarity the answer is treated as not found.
+# Saying so clearly beats guessing. This guard is the core of the project.
 CONFIDENCE_THRESHOLD = 0.10
 TOP_K = 4
 
-# Hindi / Hinglish sawaal ko English document se match karane ke liye
-# finance shabdon ka chhota dictionary. Sawaal me Hindi shabd mile to
-# uska English shabd query me jod dete hain.
+# Small finance dictionary so Hindi / Hinglish questions match English
+# documents. A Hindi word in the question adds its English equivalent
+# to the query.
 HINDI_TO_ENGLISH = {
     "आय": "revenue income", "कमाई": "revenue income", "बिक्री": "sales revenue",
     "मुनाफा": "profit", "लाभ": "profit", "नुकसान": "loss", "घाटा": "loss",
@@ -43,7 +43,7 @@ HINDI_TO_ENGLISH = {
     "kitna": "how much amount", "kitni": "how much amount", "badha": "growth increased",
     "ghata": "loss decline", "bhugtan": "payment paid", "katauti": "deduction tds",
     "aakhri": "last due date", "tareekh": "date due",
-    # Hissa 2: compare + zyada finance/tax shabd
+    # Compare mode + more finance/tax terms
     "तुलना": "compare comparison", "फर्क": "difference change compare",
     "बढ़ोतरी": "growth increase increased", "गिरावट": "decline decrease decreased",
     "मार्जिन": "margin", "नकद": "cash", "बैंक": "bank balance",
@@ -80,16 +80,16 @@ HINDI_TO_ENGLISH = {
 
 
 def extract_pages(pdf_bytes: bytes) -> list[str]:
-    """PDF se har page ka text alag-alag nikalo (page number proof ke liye)."""
+    """Extract text page by page (page numbers are the proof)."""
     reader = PdfReader(io.BytesIO(pdf_bytes))
     return [(page.extract_text() or "").strip() for page in reader.pages]
 
 
 def chunk_pages(pages: list[str], chunk_size: int = 700, overlap: int = 120) -> list[dict]:
     """
-    Har page ko chhote tukdo me todo. Overlap isliye, taaki do tukdo ke
-    beech me kati hui line search me miss na ho jaye.
-    Har chunk ke saath uska page number chipka rehta hai = proof.
+    Split each page into chunks. Overlap keeps a line cut across two
+    chunks from being missed by search.
+    Every chunk keeps its page number = proof.
     """
     chunks = []
     for page_no, text in enumerate(pages, start=1):
@@ -114,8 +114,8 @@ def _stem(word: str) -> str:
         if word.endswith(suffix) and len(word) - len(suffix) >= 4:
             word = word[:-len(suffix)]
             break
-    # employees -> employee, employed -> employ: aakhri "e" bhi hatao
-    # taaki dono ek hi stem banein.
+    # employees -> employee, employed -> employ: drop a trailing "e"
+    # so both share one stem.
     if word.endswith("e") and len(word) >= 5:
         word = word[:-1]
     return word
@@ -127,22 +127,21 @@ def _stem_tokens(text: str) -> list[str]:
 
 
 def _ngrams(tokens: list[str]) -> list[str]:
-    """Sirf single shabd (unigram). Pehle sklearn tha — wo callable
-    analyzer ke saath ngram_range ignore kar deta tha, matlab asal me
-    unigram hi chal raha tha. Wahi rakha hai taaki scores bilkul
-    pehle jaise rahein aur eval result na badle."""
+    """Single words only (unigrams). The earlier scikit-learn setup
+    ignored ngram_range with a callable analyzer, so unigrams were what
+    actually ran. Keeping that keeps scores and eval results unchanged."""
     return tokens
 
 
 class Tfidf:
     """
-    Pure-Python TF-IDF (pehle scikit-learn tha; Vercel serverless pe
-    sklearn+numpy bohot bhaari padte hain, isliye khud likha).
-    Formula wahi jo sklearn ka default hai:
-      idf = log((1 + total_docs) / (1 + docs_jisme_shabd_hai)) + 1
-      vector = shabd-count x idf, phir L2 normalize.
-    Vector sparse dict hai {shabd_index: value} — zero wale hisse
-    store hi nahi hote, isliye numpy ki zaroorat nahi.
+    Pure-Python TF-IDF (scikit-learn + NumPy are too heavy for Vercel
+    serverless, so this is hand-written).
+    Same formula as scikit-learn's default:
+      idf = log((1 + total_docs) / (1 + docs_containing_term)) + 1
+      vector = term_count x idf, then L2-normalized.
+    Vectors are sparse dicts {term_index: value}; zeros are never
+    stored, so NumPy is not needed.
     """
 
     def __init__(self):
@@ -163,7 +162,7 @@ class Tfidf:
         doc_freq = Counter()
         for terms in docs:
             doc_freq.update(set(terms))
-        # Vocabulary ka order fix rakho taaki result har baar same aaye.
+        # Fixed vocabulary order so results are deterministic.
         self.vocab = {term: i for i, term in enumerate(sorted(doc_freq))}
         n = len(texts)
         self.idf = [0.0] * len(self.vocab)
@@ -176,16 +175,16 @@ class Tfidf:
 
 
 class Embedder:
-    """Text ko TF-IDF vector me badalta hai. Bina API key, bina bhaari library."""
+    """Turns text into TF-IDF vectors. No API key, no heavy library."""
 
     def __init__(self):
         self.mode = "tfidf"
         self.vectorizer = Tfidf()
 
     def fit_transform(self, texts: list[str]) -> list[dict[int, float]]:
-        # Halka stemming _stem_tokens me hai: employees/employed,
-        # recommended/recommends ek shabd maane jayein, warna sahi
-        # chunk match hi nahi hota.
+        # Light stemming in _stem_tokens: employees/employed and
+        # recommended/recommends count as one word, otherwise the right
+        # chunk may not match at all.
         return self.vectorizer.fit_transform(texts)
 
     def transform(self, text: str) -> dict[int, float]:
@@ -193,22 +192,22 @@ class Embedder:
 
 
 def expand_query(question: str) -> str:
-    """Hindi/Hinglish shabdon ke English matlab query me jod do."""
+    """Add English equivalents of Hindi/Hinglish words to the query."""
     extra = []
     for word, english in HINDI_TO_ENGLISH.items():
         if word.isascii():
-            # Hinglish shabd pura match ho ("dar" galti se "dark" me na ghuse)
+            # Match whole Hinglish words ("dar" must not hit "dark")
             if re.search(rf"\b{re.escape(word)}\b", question.lower()):
                 extra.append(english)
-        elif word in question:  # Devanagari me substring hi kaafi hai
+        elif word in question:  # substring is enough for Devanagari
             extra.append(english)
     return question + " " + " ".join(extra)
 
 
 def _cosine(a: dict[int, float], b: dict[int, float]) -> float:
-    """Cosine similarity: dono vectors ki direction kitni milti hai (0 se 1).
-    Vectors pehle se L2-normalized hain, phir bhi pura formula likha hai
-    taaki koi vector khaali ho to galat score na aaye."""
+    """Cosine similarity between two vectors (0 to 1).
+    Vectors are already L2-normalized; the full formula is kept so an
+    empty vector never yields a wrong score."""
     if not a or not b:
         return 0.0
     if len(a) > len(b):
@@ -220,7 +219,7 @@ def _cosine(a: dict[int, float], b: dict[int, float]) -> float:
 
 
 def search(doc: dict, question: str) -> list[dict]:
-    """Sawaal se sabse milte-julte chunks, cosine similarity se."""
+    """Chunks closest to the question, by cosine similarity."""
     q_vec = doc["embedder"].transform(expand_query(question))
     scored = sorted(
         (( _cosine(vec, q_vec), i) for i, vec in enumerate(doc["vectors"])),
@@ -231,9 +230,9 @@ def search(doc: dict, question: str) -> list[dict]:
 
 
 def best_sentences(chunks: list[dict], question: str, limit: int = 3) -> list[str]:
-    """Top chunks me se wo lines chuno jinme sawaal ke shabd sabse zyada hain."""
-    # Generic shabd (year/company/compare) har line me hote hain — inhe
-    # ginne se galat line upar aa jati hai. Sirf asli content shabd gino.
+    """Pick the lines in top chunks with the most question words."""
+    # Generic words (year/company/compare) appear in every line;
+    # counting them pushes wrong lines up. Count content words only.
     generic = {"year", "annual", "company", "both", "compare", "comparison",
                "what", "how", "much", "many", "amount", "the", "was", "were",
                "dono", "saal", "kitna", "kitni", "tha", "thi", "hai"}
@@ -249,7 +248,7 @@ def best_sentences(chunks: list[dict], question: str, limit: int = 3) -> list[st
             sent_stems = {_stem(w) for w in
                           re.findall(r"[a-z]{3,}", sentence.lower())}
             hits = sum(1 for w in words if w in sent_stems)
-            # "Kitna / how much" wala sawaal hai to number wali line upar rakho.
+            # For "how much" questions, prefer lines containing numbers.
             if re.search(r"kitna|kitni|how much|how many|कितना|कितनी",
                          question.lower()) and re.search(r"\d", sentence):
                 hits += 1
@@ -268,8 +267,8 @@ def best_sentences(chunks: list[dict], question: str, limit: int = 3) -> list[st
 
 def llm_answer(question: str, chunks: list[dict]) -> str | None:
     """
-    Agar API key mili to LLM se saaf jawab banwao, warna None
-    (phir extractive jawab chalega). Key na ho to bhi demo pura chalta hai.
+    With an API key, let an LLM phrase the answer; otherwise None
+    (extractive answer is used). The demo works fully without a key.
     """
     context = "\n\n".join(f"[Page {c['page']}] {c['text']}" for c in chunks)
     prompt = (
@@ -299,29 +298,29 @@ def llm_answer(question: str, chunks: list[dict]) -> str | None:
                 data = json.load(resp)
             return data["choices"][0]["message"]["content"].strip()
     except Exception:
-        return None  # LLM fail = extractive jawab, demo kabhi rukta nahi
+        return None  # LLM failure falls back to extractive; demo never breaks
     return None
 
 
 def answer_question(doc: dict, question: str) -> dict:
-    """Pura flow: search -> confidence check -> jawab + citations."""
+    """Full flow: search -> confidence check -> answer + citations."""
     hits = search(doc, question)
     top_score = hits[0]["score"] if hits else 0.0
 
-    # Sirf score kaafi nahi: "capital of France" me "capital" shabd
-    # "Capital expenditure" se match ho jata hai. Isliye sawaal ke kam se
-    # kam 2 asli shabd top chunks me milne bhi chahiye.
+    # Score alone is not enough: in "capital of France", "capital"
+    # matches "Capital expenditure". At least 2 real question words must
+    # also appear in the top chunks.
     stop = {"what", "was", "the", "how", "much", "many", "does", "did", "are",
             "is", "of", "in", "on", "for", "and", "kya", "hai", "tha", "thi",
-            # Generic shabd har chunk me hote hain, ye proof nahi hain.
+            # Generic words appear in every chunk; they are not proof.
             "year", "annual", "company", "both", "compare", "comparison",
             "amount", "dono", "saal", "kitna", "kitni"}
     q_words = {_stem(w) for w in
                re.findall(r"[a-z]{3,}", expand_query(question).lower())
                if w not in stop}
-    # Sawaal ke shabd ek hi line me milne chahiye. Alag-alag lines se
-    # jodne par "share price" pass ho jata hai (share ek line me, price
-    # dusri me) jabki document me share price hai hi nahi.
+    # Question words must meet in a single line. Joining across lines
+    # lets "share price" pass (share in one line, price in another)
+    # when the document never mentions share price.
     matched = 0
     for hit in hits[:2]:
         for sentence in re.split(r"(?<=[.!?])\s+", hit["text"]):
@@ -329,13 +328,13 @@ def answer_question(doc: dict, question: str) -> dict:
                      re.findall(r"[a-z]{3,}", sentence.lower())}
             matched = max(matched, sum(1 for w in q_words if w in stems))
 
-    # Ek hi shabd match ho (jaise sirf "dividend") to similarity strong
-    # honi chahiye, warna "share price" jaisa aadha-match pass ho jayega.
+    # A single-word match (e.g. only "dividend") needs strong
+    # similarity, otherwise half-matches like "share price" pass.
     weak_match = matched < 2 and not (matched == 1 and top_score >= 0.25)
     if top_score < CONFIDENCE_THRESHOLD or weak_match:
         return {
-            "answer": "Document me iska jawab nahi mila. Main guess nahi karunga — "
-                      "sawaal document se juda hua poochho.",
+            "answer": "I could not find the answer in this document. "
+                      "I will not guess — please ask something the document covers.",
             "citations": [],
             "confidence": round(top_score, 3),
             "found": False,
@@ -347,7 +346,7 @@ def answer_question(doc: dict, question: str) -> dict:
         sentences = best_sentences(relevant, question)
         text = " ".join(sentences) if sentences else relevant[0]["text"][:400]
 
-    # Citation = document ka naam + page number + exact line (proof).
+    # Citation = document name + page number + exact line (proof).
     citations, seen_pages = [], set()
     for hit in relevant:
         if hit["page"] in seen_pages:
@@ -369,29 +368,29 @@ def answer_question(doc: dict, question: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Hissa 2: table structure reading + compare mode
+# Table structure reading + compare mode
 #
-# Table ki line PDF se aise aati hai: "Total revenue (Rs crore) 4,820 4,105"
-# Matlab: label, phir is saal ka number, phir pichhle saal ka number.
-# Hum pehla number lete hain (is document ka saal), page number proof ke saath.
-# Table na mile to compare khaali rahega, chat wala RAG phir bhi chalega.
+# A table line arrives from the PDF like: "Total revenue (Rs crore) 4,820 4,105"
+# That is: label, then this year's number, then last year's number.
+# We take the first number (this document's year) with page proof.
+# No table means compare stays empty; chat RAG still works.
 # ---------------------------------------------------------------------------
 
-# key -> (screen pe dikhne wala naam, unit, zyada hona achha hai ya nahi)
+# key -> (display label, unit, higher is better)
 METRIC_DEFS = {
     "revenue": ("Total revenue", "Rs crore", True),
     "ebitda": ("Operating profit / EBITDA", "Rs crore", True),
     "ebitda_margin": ("EBITDA margin (computed)", "%", True),
     "net_profit": ("Net profit after tax", "Rs crore", True),
     "net_margin": ("Net profit margin", "%", True),
-    "total_debt": ("Total debt", "Rs crore", False),   # karz kam = achha
+    "total_debt": ("Total debt", "Rs crore", False),   # less debt is good
     "cash": ("Cash and bank balance", "Rs crore", True),
-    "total_demand": ("Total demand", "Rs", False),     # GST demand kam = achha
+    "total_demand": ("Total demand", "Rs", False),     # less demand is good
     "penalty": ("Penalty proposed", "Rs", False),
 }
 
-# Label dekh ke metric pehchano. Order important hai: "net profit margin"
-# pehle check hoga, warna "net profit" use galti se pakad lega.
+# Identify metrics by label. Order matters: "net profit margin" is
+# checked first, otherwise "net profit" would wrongly capture it.
 METRIC_PATTERNS = [
     ("net_margin", ("net profit margin", "profit margin")),
     ("ebitda", ("ebitda", "operating profit")),
@@ -403,12 +402,12 @@ METRIC_PATTERNS = [
     ("penalty", ("penalty",)),
 ]
 
-# "Label (unit) 4,820 4,105" ya "Label 10.1 9.1" jaisi line pakdo.
+# Match lines like "Label (unit) 4,820 4,105" or "Label 10.1 9.1".
 TABLE_ROW = re.compile(
     r"^(?P<label>[A-Za-z][A-Za-z /&()%-]{2,60}?)\s+"
     r"(?P<value>[\d,]+(?:\.\d+)?)"
     r"(?:\s+[\d,]+(?:\.\d+)?)?"
-    r"(?:\s+Section\s+[\d()A-Za-z-]+)?\s*$"  # GST table me peeche section hota hai
+    r"(?:\s+Section\s+[\d()A-Za-z-]+)?\s*$"  # GST tables end with a section
 )
 
 
@@ -422,9 +421,9 @@ def _metric_key(label: str) -> str | None:
 
 def extract_metrics(pages: list[str]) -> dict:
     """
-    Har page ki lines me table rows dhoondho aur structured metrics banao:
+    Find table rows in each page's lines and build structured metrics:
     {"revenue": {"value": 4820.0, "page": 2, "snippet": "Total revenue..."}}
-    Pehli mili value hi rakho (table text se pehle aati hai, wahi sahi hai).
+    Keep the first value found (the table precedes the text; it is authoritative).
     """
     metrics = {}
     for page_no, text in enumerate(pages, start=1):
@@ -440,8 +439,8 @@ def extract_metrics(pages: list[str]) -> dict:
             metrics[key] = {"label": label, "value": value, "unit": unit,
                             "page": page_no, "snippet": line.strip(),
                             "source": "table"}
-    # EBITDA margin table me nahi hota, revenue se compute kar sakte hain.
-    # "computed" saaf likha hai taaki interview me jhooth na lage.
+    # EBITDA margin is not in the table; compute it from revenue.
+    # It is labelled "computed" so it is never passed off as printed.
     if "ebitda" in metrics and metrics.get("revenue", {}).get("value"):
         ebitda = metrics["ebitda"]
         metrics["ebitda_margin"] = {
@@ -456,8 +455,8 @@ def extract_metrics(pages: list[str]) -> dict:
 
 def compare_documents(doc_a: dict, doc_b: dict) -> list[dict]:
     """
-    Do documents ke metrics side-by-side: A value, B value, farak aur % farak.
-    Har number ke saath uska page proof. Jo metric ek me nahi hai, wo khaali.
+    Metrics of two documents side by side: A value, B value, change and
+    % change. Every number carries page proof. Missing metrics stay blank.
     """
     rows = []
     for key, (label, unit, higher_is_better) in METRIC_DEFS.items():
@@ -492,17 +491,17 @@ def compare_documents(doc_a: dict, doc_b: dict) -> list[dict]:
 
 def answer_compare(doc_a: dict, doc_b: dict, question: str) -> dict:
     """
-    Ek sawaal, dono documents se jawab. Har document apna RAG flow chalata hai
-    (confidence guard ke saath), phir jawab aur citations jud jate hain.
-    Dono me nahi mila to saaf mana — compare me bhi guess nahi.
+    One question, answers from both documents. Each document runs its own
+    RAG flow (with the confidence guard), then answers and citations join.
+    Found in neither means a clear refusal — no guessing in compare either.
     """
     result_a = answer_question(doc_a, question)
     result_b = answer_question(doc_b, question)
     found = [r for r in (result_a, result_b) if r["found"]]
     if not found:
         return {
-            "answer": "Dono documents me iska jawab nahi mila. "
-                      "Main guess nahi karunga.",
+            "answer": "I could not find the answer in either document. "
+                      "I will not guess.",
             "citations": [], "found": False,
             "confidence": round(max(result_a["confidence"],
                                     result_b["confidence"]), 3),
@@ -516,7 +515,7 @@ def answer_compare(doc_a: dict, doc_b: dict, question: str) -> dict:
         if result["found"]:
             parts.append(f"{doc['name']}: {result['answer']}")
         else:
-            parts.append(f"{doc['name']}: is document me jawab nahi mila.")
+            parts.append(f"{doc['name']}: no answer found in this document.")
     return {
         "answer": "\n\n".join(parts),
         "citations": result_a["citations"] + result_b["citations"],

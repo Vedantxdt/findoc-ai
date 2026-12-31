@@ -1,13 +1,11 @@
 # FinDoc AI
 
-Finance + tax document assistant. Annual report, GST notice ya TDS circular
-upload karo, Hindi ya English me sawaal poochho — jawab document se aayega,
-page number ke proof ke saath. Document me jawab nahi hai to saaf bolega
-"nahi mila", guess kabhi nahi karega.
+Finance and tax document assistant. Upload an annual report, GST notice or
+TDS circular, ask in Hindi or English, and get an answer taken only from the
+document, with page-number proof. If the answer is not in the document, it
+says so clearly. It never guesses.
 
-> Status: **Hissa 3** (upload + sawaal + proof + compare + **50-sawaal
-> eval + screenshots + deploy-ready**). Live deploy aur GitHub push
-> Vedant ki haan ke baad — plan `PLAN.md` me hai.
+**Live:** https://findoc-ai-tau.vercel.app
 
 ## Screenshots
 
@@ -17,145 +15,143 @@ page number ke proof ke saath. Document me jawab nahi hai to saaf bolega
 
 30-second demo video: `demo.mp4`
 
-## Evaluation (50 sawaal)
+## Evaluation (50 questions)
 
-`python eval.py` chalao, report `eval_report.md` me banti hai.
-English 14, Hindi 10, Hinglish 8, compare 8, aur 10 unanswerable
-(jinka jawab document me hai hi nahi — mana karna hi sahi hai).
+Run `python eval.py`; the report is written to `eval_report.md`.
+English 14, Hindi 10, Hinglish 8, compare 8, and 10 unanswerable questions
+(whose answers are not in the document at all; refusing is the correct result).
 
 - **Overall: 50/50 = 100%**
-- **Refusal correctness: 10/10 = 100%** (galat jawab ek bhi nahi)
-- Avg response: ~3 ms (extractive mode, bina API key)
+- **Refusal correctness: 10/10 = 100%** (no wrong answers)
+- Average response: ~3 ms (extractive mode, no API key)
 
-Imaandari wali baat: ye 3-page ke chhote sample documents hain, isliye
-score uncha hai. Asli 200-page annual report par score kam hoga.
+Honest caveat: these are small 3-page sample documents, which is why the
+score is high. On a real 200-page annual report the score will be lower.
 
-## Compare mode (Hissa 2)
+## Compare mode
 
-Do documents side-by-side rakho — jaise Annual Report FY 2024-25 vs
-FY 2025-26 (dono sample ready hain). System table ki lines padh ke
-metrics nikalta hai (revenue, EBITDA, net profit, margin, karz, cash),
-farak aur % farak khud compute karta hai, aur har number ke saath
-page proof deta hai. Karz kam hona green dikhta hai, kyunki karz me
-"down" hi achha hai. Compare sawaal bhi hai: ek sawaal poochho,
-jawab dono documents se aayega, dono ke proof ke saath. Dono me
-jawab nahi hai to waha bhi saaf mana — guess kabhi nahi.
+Put two documents side by side, for example Annual Report FY 2024-25 vs
+FY 2025-26 (both samples are ready). The system reads table lines and
+extracts metrics (revenue, EBITDA, net profit, margin, debt, cash), computes
+the change and percent change itself, and shows page proof behind every
+number. Lower debt is shown green, because for debt, down is good. There is
+also a compare question: ask once, get answers from both documents with
+proof from both. If neither document has the answer, it refuses clearly.
+No guessing.
 
-## Kaise chalta hai
+## How it works
 
 ```mermaid
 flowchart LR
     A[PDF upload] --> B[Page-wise text<br/>pypdf]
-    B --> C[Chhote tukde<br/>chunks + overlap]
-    C --> D[Vectors<br/>TF-IDF / embeddings]
-    E[Sawaal Hindi/English] --> F[Hindi shabd<br/>English me map]
-    F --> G[Cosine similarity<br/>sabse milte chunks]
+    B --> C[Chunks<br/>with overlap]
+    C --> D[Vectors<br/>pure-Python TF-IDF]
+    E[Question in Hindi/English] --> F[Hindi terms<br/>mapped to English]
+    F --> G[Cosine similarity<br/>closest chunks]
     D --> G
-    G --> H{Confidence<br/>kaafi hai?}
-    H -- Haan --> I[Jawab + page proof]
-    H -- Nahi --> J["Nahi mila<br/>guess nahi"]
+    G --> H{Confidence<br/>high enough?}
+    H -- Yes --> I[Answer + page proof]
+    H -- No --> J["Not found<br/>no guessing"]
 ```
 
-## Run karo
+## Run locally
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python samples/make_samples.py   # 4 sample PDF banao (ek baar)
+python samples/make_samples.py   # build the 4 sample PDFs (once)
 uvicorn app:app --reload --port 8000
 ```
 
-Browser me kholo: http://localhost:8000 — sample button dabao, sawaal poochho.
+Open http://localhost:8000, click a sample document, and ask a question.
 
-Test: `python smoke_test.py` (English, Hindi, "nahi mila", upload,
-compare metrics + % farak, compare sawaal dono documents se — sab check hota hai)
+Test: `python smoke_test.py` (English and Hindi questions, refusal, upload,
+compare metrics with percent change, compare question across both documents).
 
-Koi API key nahi chahiye. Agar `GEMINI_API_KEY` ya `OPENAI_API_KEY` set hai to
-jawab LLM se saaf banta hai, warna document ki lines se hi jawab banta hai
-(extractive). Dono case me proof page number ke saath aata hai.
+No API key is required. If `GEMINI_API_KEY` or `OPENAI_API_KEY` is set, an
+LLM phrases the answer; otherwise the answer is built from the document's
+own lines (extractive). Either way, proof comes with page numbers.
 
 ## Deploy
 
-**Vercel (free, card nahi chahiye) — yahi route hai:**
+**Vercel (free, no card required), the route used for the live site:**
 
-1. vercel.com pe GitHub se sign in karo, "Add New → Project".
-2. `Vedantxdt/findoc-ai` repo import karo. Framework preset "Other"
-   rakho, build command khaali, root directory `./` hi rehne do.
-3. Deploy dabao. `vercel.json` saare paths `api/index.py` (FastAPI
-   serverless function) pe bhejta hai, `requirements.txt` khud
-   install hota hai. Live URL milega `findoc-ai-*.vercel.app` jaisa.
-4. Optional: Project Settings → Environment Variables me
-   `GEMINI_API_KEY` ya `OPENAI_API_KEY` daalo to jawab LLM se
-   banta hai. Bina key ke extractive jawab chalta hai.
+1. Sign in to vercel.com with GitHub, choose "Add New → Project".
+2. Import the `Vedantxdt/findoc-ai` repository. Framework preset "Other",
+   no build command, root directory `./`.
+3. Deploy. `vercel.json` routes all paths to `api/index.py` (the FastAPI
+   serverless function) and `requirements.txt` is installed automatically.
+4. Optional: add `GEMINI_API_KEY` or `OPENAI_API_KEY` under Project
+   Settings → Environment Variables for LLM-phrased answers. Without a key,
+   extractive answers are used.
 
-Serverless note: har request alag instance pe ja sakti hai, isliye
-doc_id deterministic hai — sample document nayi instance pe khud
-dobara index ho jata hai. Upload ki hui PDF `/tmp` se best-effort
-reload hoti hai; instance badal gaya to dobara upload karna padega.
+Serverless note: each request may hit a different instance, so document IDs
+are deterministic. A sample document re-indexes itself on a fresh instance.
+An uploaded PDF reloads from `/tmp` on a best-effort basis; if the instance
+changed, it needs to be uploaded again.
 
-**Jo route nahi chale (imaandari se):** Render free plan pe bhi
-identity verification ke liye card maangta hai. Hugging Face Docker
-Spaces ab paid hain. Isliye TF-IDF pure Python me likha (scikit-learn
-+ numpy hataye) taaki Vercel serverless pe halka chale.
+**Routes that did not work (stated honestly):** Render's free plan still
+asks for a card for identity verification. Hugging Face Docker Spaces are
+now paid. That is why TF-IDF is written in pure Python (scikit-learn and
+NumPy removed), so it runs light on Vercel serverless.
 
-- **Docker kahin bhi:** `docker build -t findoc-ai . && docker run -p 8000:8000 findoc-ai`
-- **Render:** `render.yaml` ready hai, lekin card lagega (upar dekho).
+- **Docker anywhere:** `docker build -t findoc-ai . && docker run -p 8000:8000 findoc-ai`
+- **Render:** `render.yaml` is ready, but a card is required (see above).
 
 ## Tech stack
 
-| Hissa | Tool |
+| Part | Tool |
 |---|---|
 | Backend | FastAPI (Python) |
-| PDF padhna | pypdf |
-| Search | TF-IDF + cosine similarity (pure Python, khud likha — sklearn wala formula) |
-| Frontend | Ek HTML file, Geist style, dark theme |
-| Sample PDF | reportlab se bane (dev-only, sab SAMPLE marked, fictional data) |
+| PDF reading | pypdf |
+| Search | TF-IDF + cosine similarity (pure Python, hand-written, scikit-learn formula) |
+| Frontend | One HTML file, Geist style, dark theme |
+| Sample PDFs | Built with reportlab (dev-only, all marked SAMPLE, fictional data) |
 | Deploy | Vercel serverless (`api/index.py` + `vercel.json`) |
 
-## Interview me bolne layak baatein
+## Design decisions
 
-- **RAG kya hai:** AI ko document padha ke jawab dilwana, taaki wo apne mann
-  se guess na kare. Pehle relevant hissa dhoondho (retrieval), phir usi se
-  jawab banao (generation).
-- **Chunking + overlap:** Pura PDF ek saath search nahi hota. 700 character
-  ke tukde, 120 overlap — taaki beech me kati line miss na ho.
-- **Proof har jawab ke saath:** Har chunk ke saath page number chipka hai,
-  isliye citation exact line ke saath dikhta hai.
-- **Galat jawab rokna:** Similarity score threshold (0.10) aur kam se kam 2 sawaal-shabd match se kam ho to
-  system mana kar deta hai. Finance me galat number, jawab na milne se
-  zyada khatarnak hai.
-- **Hindi sawaal:** Finance shabdon ka Hindi→English dictionary query ko
-  expand karta hai (मुनाफा → profit, तुलना → compare, बकाया → outstanding),
-  isliye Hindi/Hinglish sawaal English document se match ho jata hai.
-- **Table reading:** Table ki line "Total revenue (Rs crore) 4,820 4,105"
-  ko regex se tod ke label + number alag karte hain. Pehla number is
-  saal ka, page number proof ke saath store hota hai. EBITDA margin
-  table me nahi hota, wo compute karke "computed" label ke saath dikhta
-  hai — jo number document me nahi, use document ka bolna jhooth hoga.
-- **Compare ka % farak code compute karta hai, LLM nahi:** (naya − purana)
-  / purana × 100. Number wala kaam hamesha code se, taaki galti na ho.
-  Aur "achha/bad" direction metric pe depend karta hai — revenue up
-  achha, karz down achha.
-- **Bina API key chalta hai:** TF-IDF fallback hai, LLM optional hai.
-  Demo kabhi key ya paise pe atakta nahi.
-- **Eval pehle, daava baad me:** 50 labelled sawaal, jisme 10 unanswerable
-  hain. Pehle run me 44/50 aaya — compare aur refusal kamzor the. Fix
-  general the, test ke hisaab se nahi: halka stemming (employees/employed
-  ek shabd), generic shabd (year/company) proof me nahi ginna, aur sawaal
-  ke shabd ek hi line me milne chahiye (warna "share price" aadha-match
-  se pass ho jata tha). Uske baad 50/50, refusal 10/10.
-- **100% par imaandari:** Sample documents chhote hain, isliye score uncha
-  hai. Interview me yahi bolna hai, chhupana nahi.
+- **RAG:** Let the system read the document before answering, so it does not
+  guess from memory. First find the relevant part (retrieval), then answer
+  from it (generation).
+- **Chunking with overlap:** A full PDF is not searched at once. Chunks of
+  700 characters with 120 overlap, so a line cut in the middle is not missed.
+- **Proof with every answer:** Every chunk carries its page number, so the
+  citation shows the exact line.
+- **Blocking wrong answers:** Below a similarity threshold (0.10), or with
+  fewer than 2 question words matched, the system refuses. In finance, a
+  wrong number is more dangerous than no answer.
+- **Hindi questions:** A Hindi-to-English finance dictionary expands the
+  query (मुनाफा → profit, तुलना → compare, बकाया → outstanding), so Hindi and
+  Hinglish questions match English documents.
+- **Table reading:** A table line like "Total revenue (Rs crore) 4,820 4,105"
+  is split by regex into label and number. The first number is the current
+  year, stored with page proof. EBITDA margin is not printed in the table,
+  so it is computed and labelled "computed". Calling a number that is not in
+  the document a document number would be dishonest.
+- **Percent change is computed by code, not an LLM:** (new − old) / old × 100.
+  Numeric work always goes through code, so it cannot slip. And whether up
+  is good depends on the metric: revenue up is good, debt down is good.
+- **Runs without an API key:** TF-IDF is the fallback; the LLM is optional.
+  The demo never depends on a key or on payment.
+- **Evaluation before claims:** 50 labelled questions, 10 of them
+  unanswerable. The first run scored 44/50; compare and refusal were weak.
+  The fixes were general, not tuned to the test: light stemming
+  (employees/employed as one word), generic words (year/company) not counted
+  as proof, and question words required to meet in a single line (otherwise
+  "share price" passed on a half-match). After that: 50/50, refusal 10/10.
+- **Honesty about 100%:** The sample documents are small, so the score is
+  high. That is stated openly rather than hidden.
 
-## Honest limitations (abhi)
+## Honest limitations
 
-- Scanned/image PDF nahi padh sakta (OCR nahi hai).
-- Table reading line-pattern pe hai (label + number). Ulti-seedhi ya
-  multi-line table, ya scanned table, abhi nahi pakdega — tab compare
-  khaali rahega, lekin chat wala sawaal-jawab phir bhi chalega.
-- Documents memory me rehte hain. Serverless pe sample khud reload
-  ho jata hai, upload dobara karna pad sakta hai (upar deploy note).
-- TF-IDF shabd match karta hai, matlab (meaning) nahi. Semantic
-  search (embeddings) serverless size limit ki wajah se abhi nahi hai.
-- Hindi mapping dictionary bada kiya hai, phir bhi har shabd cover nahi hota.
+- Scanned or image PDFs cannot be read (no OCR).
+- Table reading follows a line pattern (label + number). Irregular,
+  multi-line or scanned tables are not captured yet; compare then stays
+  empty, but chat questions still work.
+- Documents live in memory. On serverless, samples reload themselves;
+  uploads may need to be repeated (see the deploy note).
+- TF-IDF matches words, not meaning. Semantic search (embeddings) is not
+  included yet because of serverless size limits.
+- The Hindi mapping dictionary is expanded but does not cover every word.

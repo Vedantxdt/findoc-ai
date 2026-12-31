@@ -1,8 +1,8 @@
 """
-Smoke test — server chalu kiye bina pura flow test karta hai.
+Smoke test — tests the full flow without starting a server.
 Run: python smoke_test.py
-Hissa 1: English, Hindi, "nahi mila", upload.
-Hissa 2: compare metrics + % farak, compare sawaal dono documents se.
+Part 1: English, Hindi, refusal, upload.
+Part 2: compare metrics + % change, compare questions across both documents.
 """
 
 from fastapi.testclient import TestClient
@@ -26,7 +26,7 @@ check("samples list", len(samples) == 4, str([s["name"] for s in samples]))
 doc = client.post("/load-sample/annual-report-sample.pdf").json()
 check("sample load", doc["pages"] == 3 and doc["chunks"] > 0, str(doc))
 
-# 1. English sawaal
+# 1. English question
 r = client.post("/ask", json={"doc_id": doc["doc_id"],
                               "question": "What was the total revenue of the company?"}).json()
 print("\nQ1 (English):", r["answer"][:160])
@@ -35,7 +35,7 @@ print("   citations:", [(c["page"], c["snippet"][:60]) for c in r["citations"]],
 check("english answer found", r["found"] and "4,820" in r["answer"])
 check("english citations", len(r["citations"]) > 0 and all(c["page"] >= 1 for c in r["citations"]))
 
-# 2. Hindi sawaal
+# 2. Hindi question
 r = client.post("/ask", json={"doc_id": doc["doc_id"],
                               "question": "कंपनी का मुनाफा कितना था?"}).json()
 print("\nQ2 (Hindi):", r["answer"][:160])
@@ -43,13 +43,13 @@ print("   citations pages:", [c["page"] for c in r["citations"]],
       "| confidence:", r["confidence"])
 check("hindi answer found", r["found"] and "486" in r["answer"])
 
-# 3. Jawab document me hai hi nahi -> guess nahi, saaf mana
+# 3. Answer not in the document -> no guessing, clear refusal
 r = client.post("/ask", json={"doc_id": doc["doc_id"],
                               "question": "What is the capital of France?"}).json()
 print("\nQ3 (unanswerable):", r["answer"], "| confidence:", r["confidence"])
 check("dont-know behaviour", not r["found"] and r["citations"] == [])
 
-# 4. Upload bhi test karo (GST sample ko upload karke)
+# 4. Upload test (upload the GST sample)
 with open("samples/gst-notice-sample.pdf", "rb") as f:
     up = client.post("/upload", files={"file": ("gst-notice-sample.pdf", f,
                                                 "application/pdf")}).json()
@@ -85,7 +85,7 @@ check("compare debt down is good", rows["total_debt"]["change_pct"] == -14.2
 check("compare citations page 2", all(
     row["a"]["page"] == 2 and row["b"]["page"] == 2 for row in cmp_r["rows"]))
 
-# 6. Compare sawaal: ek sawaal, jawab + proof dono documents se
+# 6. Compare question: one question, answer + proof from both documents
 r = client.post("/compare/ask", json={
     "doc_id_a": old["doc_id"], "doc_id_b": doc["doc_id"],
     "question": "What was the total revenue and net profit of the company?"}).json()
@@ -95,7 +95,7 @@ print("\nQ5 (compare English): found", r["found"], "| cited docs:", docs_cited,
 check("compare ask cites both docs", r["found"] and len(docs_cited) == 2
       and "4,105" in r["answer"] and "4,820" in r["answer"])
 
-# 7. Compare sawaal Hinglish me
+# 7. Compare question in Hinglish
 r = client.post("/compare/ask", json={
     "doc_id_a": old["doc_id"], "doc_id_b": doc["doc_id"],
     "question": "Dono saal me company ka munafa kitna tha?"}).json()
@@ -104,11 +104,11 @@ print("Q6 (compare Hinglish): found", r["found"],
 check("compare ask hinglish", r["found"]
       and len({c["document"] for c in r["citations"]}) == 2)
 
-# 8. Compare me bhi guess nahi: jawab dono me nahi hai to mana
+# 8. No guessing in compare either: refuse when neither document has it
 r = client.post("/compare/ask", json={
     "doc_id_a": old["doc_id"], "doc_id_b": doc["doc_id"],
     "question": "What is the capital of France?"}).json()
 print("Q7 (compare unanswerable):", r["answer"])
 check("compare dont-know", not r["found"] and r["citations"] == [])
 
-print("\nSab smoke test PASS.")
+print("\nAll smoke tests passed.")

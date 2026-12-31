@@ -3,18 +3,18 @@ FinDoc AI — FastAPI backend.
 
 Endpoints:
   GET  /            -> website (static/index.html)
-  GET  /health      -> server zinda hai ya nahi
-  GET  /samples     -> ready sample documents ki list
-  POST /upload      -> PDF upload, index banao, doc_id do
-  POST /load-sample/{name} -> sample document load karo
-  (note: /samples/{name} nahi — Vercel samples/*.pdf ko static file
-   samajh ke route rok deta hai, 405 aata hai)
-  POST /ask         -> {doc_id, question} -> jawab + page proof
-  POST /compare     -> {doc_id_a, doc_id_b} -> metrics side-by-side + % farak
-  POST /compare/ask -> ek sawaal, dono documents se jawab + dono ke proof
+  GET  /health      -> health check
+  GET  /samples     -> list of ready sample documents
+  POST /upload      -> upload a PDF, index it, return doc_id
+  POST /load-sample/{name} -> load a sample document
+  (note: not /samples/{name} — Vercel treats samples/*.pdf as static
+   files and blocks the route with a 405)
+  POST /ask         -> {doc_id, question} -> answer + page proof
+  POST /compare     -> {doc_id_a, doc_id_b} -> metrics side by side + % change
+  POST /compare/ask -> one question, answers + proof from both documents
 
-Documents memory me rehte hain; serverless (Vercel) pe sample
-doc_id se dobara index ho jata hai, upload /tmp se best-effort.
+Documents live in memory; on serverless (Vercel) a sample is
+re-indexed from its doc_id, uploads reload best-effort from /tmp.
 Run: uvicorn app:app --reload --port 8000
 """
 
@@ -38,18 +38,18 @@ DOCUMENTS: dict[str, dict] = {}
 
 
 def index_document(name: str, pdf_bytes: bytes, doc_id: str) -> dict:
-    """PDF ko padho, tukde karo, vectors banao, memory me rakho.
-    doc_id bahar se aata hai aur deterministic hai (sample ka naam /
-    upload ka hash) — Vercel serverless me har request alag instance
-    pe ja sakti hai, waha memory khaali hogi. Deterministic id se
-    document dobara index karke jawab de sakte hain (neeche _get_doc)."""
+    """Read the PDF, chunk it, build vectors, keep it in memory.
+    doc_id is passed in and deterministic (sample name / upload hash)
+    because on Vercel serverless each request may hit a fresh instance
+    with empty memory. A deterministic id lets us re-index the document
+    and still answer (see _get_doc below)."""
     pages = rag.extract_pages(pdf_bytes)
     chunks = rag.chunk_pages(pages)
     if not chunks:
-        raise HTTPException(400, "PDF me padhne layak text nahi mila. "
-                                 "Scanned image PDF abhi support nahi hai.")
+        raise HTTPException(400, "No readable text found in this PDF. "
+                                 "Scanned image PDFs are not supported yet.")
     embedder = rag.Embedder()
-    metrics = rag.extract_metrics(pages)  # Hissa 2: table se numbers
+    metrics = rag.extract_metrics(pages)  # table metrics for compare
     DOCUMENTS[doc_id] = {
         "name": name,
         "pages": len(pages),
@@ -95,7 +95,7 @@ def samples():
 def load_sample(name: str):
     path = SAMPLES_DIR / name
     if not path.is_file() or path.parent != SAMPLES_DIR:
-        raise HTTPException(404, "Sample nahi mila.")
+        raise HTTPException(404, "Sample not found.")
     return index_document(path.name, path.read_bytes(),
                           doc_id=f"sample:{path.name}")
 
@@ -103,12 +103,12 @@ def load_sample(name: str):
 @app.post("/upload")
 async def upload(file: UploadFile = File(...)):
     if not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(400, "Sirf PDF upload karo.")
+        raise HTTPException(400, "Please upload a PDF file.")
     pdf_bytes = await file.read()
     digest = hashlib.sha256(pdf_bytes).hexdigest()[:16]
-    # /tmp me rakh do: serverless instance zinda raha to agli request
-    # (sawaal) wahi se dobara index kar legi. Guarantee nahi hai —
-    # dusri instance mili to user ko dobara upload karna padega.
+    # Keep a copy in /tmp: if this serverless instance survives, the
+    # next request (the question) re-indexes from there. No guarantee —
+    # a different instance means the user uploads again.
     try:
         UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
         (UPLOAD_DIR / f"{digest}.pdf").write_bytes(pdf_bytes)
@@ -121,9 +121,9 @@ async def upload(file: UploadFile = File(...)):
 
 
 def _get_doc(doc_id: str) -> dict:
-    """Memory me hai to wahi do. Nahi hai (serverless ki nayi instance)
-    to doc_id se document dobara index karo — sample file repo me hai,
-    upload /tmp me rakha tha. Dono na mile to saaf 404."""
+    """Return from memory if present. Otherwise (fresh serverless
+    instance) re-index from the doc_id — samples live in the repo,
+    uploads in /tmp. If neither is found, a clear 404."""
     doc = DOCUMENTS.get(doc_id)
     if doc:
         return doc
@@ -141,8 +141,8 @@ def _get_doc(doc_id: str) -> dict:
                     if meta_path.is_file() else f"{digest}.pdf")
             index_document(name, pdf_path.read_bytes(), doc_id=doc_id)
             return DOCUMENTS[doc_id]
-    raise HTTPException(404, "Document pehle upload ya sample se load karo. "
-                             "(Server restart hua hoga — dobara upload karo.)")
+    raise HTTPException(404, "Upload a document or load a sample first. "
+                             "(The server may have restarted — please upload again.)")
 
 
 class AskRequest(BaseModel):
@@ -154,7 +154,7 @@ class AskRequest(BaseModel):
 def ask(req: AskRequest):
     doc = _get_doc(req.doc_id)
     if not req.question.strip():
-        raise HTTPException(400, "Sawaal khaali hai.")
+        raise HTTPException(400, "Question is empty.")
     start = time.perf_counter()
     result = rag.answer_question(doc, req.question)
     result["response_ms"] = round((time.perf_counter() - start) * 1000)
@@ -172,7 +172,7 @@ class CompareAskRequest(CompareRequest):
 
 @app.post("/compare")
 def compare(req: CompareRequest):
-    """Do documents ke table metrics side-by-side, % farak ke saath."""
+    """Table metrics of two documents side by side, with % change."""
     doc_a, doc_b = _get_doc(req.doc_id_a), _get_doc(req.doc_id_b)
     start = time.perf_counter()
     rows = rag.compare_documents(doc_a, doc_b)
@@ -186,10 +186,10 @@ def compare(req: CompareRequest):
 
 @app.post("/compare/ask")
 def compare_ask(req: CompareAskRequest):
-    """Ek sawaal poochho, jawab dono documents se, dono ke proof ke saath."""
+    """One question, answers from both documents, proof from both."""
     doc_a, doc_b = _get_doc(req.doc_id_a), _get_doc(req.doc_id_b)
     if not req.question.strip():
-        raise HTTPException(400, "Sawaal khaali hai.")
+        raise HTTPException(400, "Question is empty.")
     start = time.perf_counter()
     result = rag.answer_compare(doc_a, doc_b, req.question)
     result["response_ms"] = round((time.perf_counter() - start) * 1000)

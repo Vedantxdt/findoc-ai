@@ -9,9 +9,8 @@ COPY app.py rag.py ./
 COPY static ./static
 COPY samples ./samples
 
-# Sample PDF repo me pehle se hain; phir bhi fresh bana lo taaki
-# image hamesha complete rahe.
-RUN python samples/make_samples.py
+# Sample PDF repo me ready hain (reportlab dev-only hai,
+# runtime image me nahi chahiye).
 
 # Render/HF PORT env dete hain; local me 8000.
 ENV PORT=8000

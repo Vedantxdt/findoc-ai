@@ -25,7 +25,7 @@ English 14, Hindi 10, Hinglish 8, compare 8, aur 10 unanswerable
 
 - **Overall: 50/50 = 100%**
 - **Refusal correctness: 10/10 = 100%** (galat jawab ek bhi nahi)
-- Avg response: ~4 ms (extractive mode, bina API key)
+- Avg response: ~3 ms (extractive mode, bina API key)
 
 Imaandari wali baat: ye 3-page ke chhote sample documents hain, isliye
 score uncha hai. Asli 200-page annual report par score kam hoga.
@@ -75,13 +75,32 @@ Koi API key nahi chahiye. Agar `GEMINI_API_KEY` ya `OPENAI_API_KEY` set hai to
 jawab LLM se saaf banta hai, warna document ki lines se hi jawab banta hai
 (extractive). Dono case me proof page number ke saath aata hai.
 
-## Deploy (ready hai, live abhi nahi)
+## Deploy
 
-- **Render:** repo GitHub pe daalo, Render pe "New Blueprint" se connect
-  karo — `render.yaml` padh ke Docker service ban jayegi. Free plan me
-  pehla request slow hoga (service so jati hai).
+**Vercel (free, card nahi chahiye) — yahi route hai:**
+
+1. vercel.com pe GitHub se sign in karo, "Add New → Project".
+2. `Vedantxdt/findoc-ai` repo import karo. Framework preset "Other"
+   rakho, build command khaali, root directory `./` hi rehne do.
+3. Deploy dabao. `vercel.json` saare paths `api/index.py` (FastAPI
+   serverless function) pe bhejta hai, `requirements.txt` khud
+   install hota hai. Live URL milega `findoc-ai-*.vercel.app` jaisa.
+4. Optional: Project Settings → Environment Variables me
+   `GEMINI_API_KEY` ya `OPENAI_API_KEY` daalo to jawab LLM se
+   banta hai. Bina key ke extractive jawab chalta hai.
+
+Serverless note: har request alag instance pe ja sakti hai, isliye
+doc_id deterministic hai — sample document nayi instance pe khud
+dobara index ho jata hai. Upload ki hui PDF `/tmp` se best-effort
+reload hoti hai; instance badal gaya to dobara upload karna padega.
+
+**Jo route nahi chale (imaandari se):** Render free plan pe bhi
+identity verification ke liye card maangta hai. Hugging Face Docker
+Spaces ab paid hain. Isliye TF-IDF pure Python me likha (scikit-learn
++ numpy hataye) taaki Vercel serverless pe halka chale.
+
 - **Docker kahin bhi:** `docker build -t findoc-ai . && docker run -p 8000:8000 findoc-ai`
-- **HF Spaces:** Docker SDK space banao, yahi Dockerfile chalega (port 8000).
+- **Render:** `render.yaml` ready hai, lekin card lagega (upar dekho).
 
 ## Tech stack
 
@@ -89,10 +108,10 @@ jawab LLM se saaf banta hai, warna document ki lines se hi jawab banta hai
 |---|---|
 | Backend | FastAPI (Python) |
 | PDF padhna | pypdf |
-| Search | TF-IDF + cosine similarity (scikit-learn, numpy) |
-| Semantic search (optional) | sentence-transformers (`FINDOC_USE_ST=1`) |
+| Search | TF-IDF + cosine similarity (pure Python, khud likha — sklearn wala formula) |
 | Frontend | Ek HTML file, Geist style, dark theme |
-| Sample PDF | reportlab (sab SAMPLE marked, fictional data) |
+| Sample PDF | reportlab se bane (dev-only, sab SAMPLE marked, fictional data) |
+| Deploy | Vercel serverless (`api/index.py` + `vercel.json`) |
 
 ## Interview me bolne layak baatein
 
@@ -135,7 +154,8 @@ jawab LLM se saaf banta hai, warna document ki lines se hi jawab banta hai
 - Table reading line-pattern pe hai (label + number). Ulti-seedhi ya
   multi-line table, ya scanned table, abhi nahi pakdega — tab compare
   khaali rahega, lekin chat wala sawaal-jawab phir bhi chalega.
-- Documents memory me rehte hain, server restart = dobara upload.
-- TF-IDF shabd match karta hai, matlab (meaning) nahi — isliye
-  sentence-transformers wala option rakha hai.
+- Documents memory me rehte hain. Serverless pe sample khud reload
+  ho jata hai, upload dobara karna pad sakta hai (upar deploy note).
+- TF-IDF shabd match karta hai, matlab (meaning) nahi. Semantic
+  search (embeddings) serverless size limit ki wajah se abhi nahi hai.
 - Hindi mapping dictionary bada kiya hai, phir bhi har shabd cover nahi hota.

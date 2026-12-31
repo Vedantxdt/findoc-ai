@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+demo.mp4
+screenshots
+eval_results.json
+linkedin_post.md
+PLAN.md
+Dockerfile
+render.yaml
+.dockerignore

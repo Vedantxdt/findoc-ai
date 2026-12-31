@@ -1,9 +1,9 @@
 fastapi
 uvicorn[standard]
 pypdf
-scikit-learn
-numpy
 python-multipart
-reportlab
-# Optional, semantic search ke liye (bina iske TF-IDF chalta hai):
-# sentence-transformers
+# TF-IDF ab pure Python hai (rag.py) — scikit-learn/numpy nahi chahiye,
+# isliye Vercel serverless pe halka chalta hai.
+# reportlab sirf sample PDF banane ke liye hai (dev-only, app import
+# nahi karta) — samples repo me ready hain, runtime me nahi chahiye:
+# reportlab

@@ -9,13 +9,13 @@ Pipeline (interview me yahi samjhana hai):
 
 import io
 import json
+import math
 import os
 import re
 import urllib.request
+from collections import Counter
 
-import numpy as np
 from pypdf import PdfReader
-from sklearn.feature_extraction.text import TfidfVectorizer
 
 # Isse kam similarity = document me jawab nahi mila. Guess karne se achha
 # hai saaf bol do "nahi mila". Yehi is project ki sabse badi baat hai.
@@ -126,38 +126,70 @@ def _stem_tokens(text: str) -> list[str]:
             if w not in _STOP]
 
 
-class Embedder:
+def _ngrams(tokens: list[str]) -> list[str]:
+    """Sirf single shabd (unigram). Pehle sklearn tha — wo callable
+    analyzer ke saath ngram_range ignore kar deta tha, matlab asal me
+    unigram hi chal raha tha. Wahi rakha hai taaki scores bilkul
+    pehle jaise rahein aur eval result na badle."""
+    return tokens
+
+
+class Tfidf:
     """
-    Text ko vector (numbers ki list) me badalta hai.
-    Pehle sentence-transformers try karta hai (semantic search),
-    nahi mila to TF-IDF (shabd-match search). Dono bina API key chalte hain.
+    Pure-Python TF-IDF (pehle scikit-learn tha; Vercel serverless pe
+    sklearn+numpy bohot bhaari padte hain, isliye khud likha).
+    Formula wahi jo sklearn ka default hai:
+      idf = log((1 + total_docs) / (1 + docs_jisme_shabd_hai)) + 1
+      vector = shabd-count x idf, phir L2 normalize.
+    Vector sparse dict hai {shabd_index: value} — zero wale hisse
+    store hi nahi hote, isliye numpy ki zaroorat nahi.
     """
 
     def __init__(self):
+        self.vocab: dict[str, int] = {}
+        self.idf: list[float] = []
+
+    def _vectorize(self, text: str) -> dict[int, float]:
+        counts = Counter(_ngrams(_stem_tokens(text)))
+        vec = {self.vocab[term]: count * self.idf[self.vocab[term]]
+               for term, count in counts.items() if term in self.vocab}
+        norm = math.sqrt(sum(v * v for v in vec.values()))
+        if norm:
+            vec = {i: v / norm for i, v in vec.items()}
+        return vec
+
+    def fit_transform(self, texts: list[str]) -> list[dict[int, float]]:
+        docs = [_ngrams(_stem_tokens(t)) for t in texts]
+        doc_freq = Counter()
+        for terms in docs:
+            doc_freq.update(set(terms))
+        # Vocabulary ka order fix rakho taaki result har baar same aaye.
+        self.vocab = {term: i for i, term in enumerate(sorted(doc_freq))}
+        n = len(texts)
+        self.idf = [0.0] * len(self.vocab)
+        for term, i in self.vocab.items():
+            self.idf[i] = math.log((1 + n) / (1 + doc_freq[term])) + 1.0
+        return [self._vectorize(t) for t in texts]
+
+    def transform(self, text: str) -> dict[int, float]:
+        return self._vectorize(text)
+
+
+class Embedder:
+    """Text ko TF-IDF vector me badalta hai. Bina API key, bina bhaari library."""
+
+    def __init__(self):
         self.mode = "tfidf"
-        self.model = None
-        self.vectorizer = None
-        if os.getenv("FINDOC_USE_ST") == "1":
-            try:
-                from sentence_transformers import SentenceTransformer
-                self.model = SentenceTransformer("all-MiniLM-L6-v2")
-                self.mode = "sentence-transformers"
-            except Exception:
-                self.model = None  # download fail ho to demo rukna nahi chahiye
+        self.vectorizer = Tfidf()
 
-    def fit_transform(self, texts: list[str]) -> np.ndarray:
-        if self.mode == "sentence-transformers":
-            return np.asarray(self.model.encode(texts, normalize_embeddings=True))
-        # Halka stemming: employees/employed, recommended/recommends ek
-        # shabd maane jayein, warna sahi chunk match hi nahi hota.
-        self.vectorizer = TfidfVectorizer(analyzer=_stem_tokens,
-                                          ngram_range=(1, 2))
-        return self.vectorizer.fit_transform(texts).toarray()
+    def fit_transform(self, texts: list[str]) -> list[dict[int, float]]:
+        # Halka stemming _stem_tokens me hai: employees/employed,
+        # recommended/recommends ek shabd maane jayein, warna sahi
+        # chunk match hi nahi hota.
+        return self.vectorizer.fit_transform(texts)
 
-    def transform(self, text: str) -> np.ndarray:
-        if self.mode == "sentence-transformers":
-            return np.asarray(self.model.encode([text], normalize_embeddings=True))[0]
-        return self.vectorizer.transform([text]).toarray()[0]
+    def transform(self, text: str) -> dict[int, float]:
+        return self.vectorizer.transform(text)
 
 
 def expand_query(question: str) -> str:
@@ -173,15 +205,29 @@ def expand_query(question: str) -> str:
     return question + " " + " ".join(extra)
 
 
+def _cosine(a: dict[int, float], b: dict[int, float]) -> float:
+    """Cosine similarity: dono vectors ki direction kitni milti hai (0 se 1).
+    Vectors pehle se L2-normalized hain, phir bhi pura formula likha hai
+    taaki koi vector khaali ho to galat score na aaye."""
+    if not a or not b:
+        return 0.0
+    if len(a) > len(b):
+        a, b = b, a
+    dot = sum(value * b.get(i, 0.0) for i, value in a.items())
+    denom = (math.sqrt(sum(v * v for v in a.values()))
+             * math.sqrt(sum(v * v for v in b.values()))) + 1e-9
+    return dot / denom
+
+
 def search(doc: dict, question: str) -> list[dict]:
     """Sawaal se sabse milte-julte chunks, cosine similarity se."""
     q_vec = doc["embedder"].transform(expand_query(question))
-    matrix = doc["vectors"]
-    # Cosine similarity: dono vectors ki direction kitni milti hai (0 se 1).
-    denom = (np.linalg.norm(matrix, axis=1) * np.linalg.norm(q_vec)) + 1e-9
-    scores = matrix @ q_vec / denom
-    best = np.argsort(scores)[::-1][:TOP_K]
-    return [{**doc["chunks"][i], "score": float(scores[i])} for i in best]
+    scored = sorted(
+        (( _cosine(vec, q_vec), i) for i, vec in enumerate(doc["vectors"])),
+        reverse=True,
+    )
+    return [{**doc["chunks"][i], "score": float(score)}
+            for score, i in scored[:TOP_K]]
 
 
 def best_sentences(chunks: list[dict], question: str, limit: int = 3) -> list[str]:

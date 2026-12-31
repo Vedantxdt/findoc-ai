@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinDoc AI — Document se jawab, proof ke saath</title>
+<style>
+  :root{
+    --bg:#0a0a0a; --surface:#111; --text:#ededed; --muted:#a1a1a1;
+    --border:#333; --accent:#52a8ff; --radius:8px;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"Geist Sans",-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.55}
+  header{background:var(--surface);border-bottom:1px solid var(--border);
+         padding:14px 24px;display:flex;align-items:center;gap:12px}
+  .logo{width:30px;height:30px;background:#ededed;color:#000;border-radius:7px;
+        display:grid;place-items:center;font-weight:700;font-size:15px}
+  header h1{font-size:17px;letter-spacing:-.02em}
+  header span{color:var(--muted);font-size:13px}
+  main{max-width:820px;margin:32px auto;padding:0 20px 60px}
+  .hero h2{font-size:34px;letter-spacing:-.03em;line-height:1.15}
+  .hero p{color:var(--muted);margin:10px 0 26px;font-size:16px}
+  .card{background:var(--surface);border:1px solid var(--border);
+        border-radius:12px;padding:22px;margin-bottom:18px}
+  .card h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;
+           color:var(--muted);margin-bottom:14px}
+  .drop{border:1.5px dashed #444;border-radius:var(--radius);padding:28px;
+        text-align:center;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:#ededed;background:#1a1a1a}
+  .drop b{display:block;font-size:15px}
+  .drop small{color:var(--muted)}
+  .samples{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{font:inherit;cursor:pointer;border-radius:var(--radius);color:var(--text);
+         border:1px solid var(--border);background:var(--surface);
+         padding:9px 16px;font-size:14px;transition:.15s}
+  button:hover{border-color:#888}
+  button.primary{background:#ededed;color:#000;border-color:#ededed}
+  button.primary:hover{background:#ccc}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #docInfo{display:none;align-items:center;gap:10px;font-size:14px;
+           background:#0d1b2e;border:1px solid #1e3a5f;border-radius:var(--radius);
+           padding:11px 14px;margin-top:14px}
+  #chat{display:flex;flex-direction:column;gap:16px;margin-bottom:18px}
+  .msg{max-width:88%;padding:13px 16px;border-radius:12px;font-size:15px}
+  .msg.user{align-self:flex-end;background:#ededed;color:#000;border-bottom-right-radius:4px}
+  .msg.bot{align-self:flex-start;background:var(--surface);
+           border:1px solid var(--border);border-bottom-left-radius:4px}
+  .msg.bot.notfound{border-color:#5f1e1e;background:#1e1111}
+  .meta{font-size:12px;color:var(--muted);margin-top:9px;
+        font-family:"Geist Mono",ui-monospace,monospace}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .chip{font-size:12.5px;padding:5px 11px;border-radius:999px;
+        border:1px solid var(--border);background:#1a1a1a;color:var(--text)}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .snippet{display:none;margin-top:10px;padding:11px 13px;background:#1a1a1a;
+           border-left:3px solid var(--accent);border-radius:4px;
+           font-size:13.5px;color:#d4d4d4}
+  .snippet.open{display:block}
+  .askrow{display:flex;gap:10px}
+  .askrow input{flex:1;font:inherit;font-size:15px;padding:12px 15px;color:var(--text);
+                border:1px solid var(--border);border-radius:var(--radius);
+                background:var(--surface);outline:none}
+  .askrow input:focus{border-color:#888}
+  .hint{font-size:13px;color:var(--muted);margin-top:10px}
+  .hint a{color:var(--accent);cursor:pointer;text-decoration:none}
+  .hint a:hover{text-decoration:underline}
+  .tabs{display:flex;gap:8px;margin-bottom:18px}
+  .tabs button{padding:9px 18px;font-weight:600}
+  .tabs button.active{background:#ededed;color:#000;border-color:#ededed}
+  .cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .cmpgrid label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  .cmpgrid select,.cmpgrid input[type=file]{width:100%;font:inherit;font-size:14px;
+    padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius);
+    background:var(--surface);color:var(--text);margin-bottom:8px}
+  table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+  table.cmp th{text-align:left;color:var(--muted);font-size:12.5px;
+    text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;
+    border-bottom:1px solid var(--border)}
+  table.cmp td{padding:11px 10px;border-bottom:1px solid var(--border);
+    vertical-align:top}
+  table.cmp td.num{font-family:"Geist Mono",ui-monospace,monospace;font-size:15px}
+  table.cmp .unit{color:var(--muted);font-size:12px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;
+    font-family:"Geist Mono",ui-monospace,monospace}
+  .badge.good{background:#0d2b1a;color:#4ade80}
+  .badge.bad{background:#2e1212;color:#f87171}
+  .badge.flat{background:#262626;color:var(--muted)}
+  td .chip{margin-top:5px}
+  td .snippet{max-width:280px}
+  @media(max-width:560px){.hero h2{font-size:26px}.msg{max-width:96%}
+    .cmpgrid{grid-template-columns:1fr} table.cmp{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">F</div>
+  <h1>FinDoc AI</h1>
+  <span>Document se jawab, page proof ke saath</span>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>Annual report, GST notice,<br>TDS circular — poochho, proof ke saath jawab pao.</h2>
+    <p>PDF upload karo ya sample try karo. Sawaal Hindi ya English me poochho.
+       Jawab sirf document se aayega, page number ke proof ke saath.
+       Document me nahi hai, to saaf bolega nahi mila.</p>
+  </section>
+
+  <nav class="tabs">
+    <button id="tabBtnAsk" class="active" onclick="showTab('ask')">Sawaal Jawab</button>
+    <button id="tabBtnCompare" onclick="showTab('compare')">Compare · Do Saal</button>
+  </nav>
+
+  <div id="tabAsk">
+  <section class="card">
+    <h3>1 · Document chuno</h3>
+    <div class="drop" id="drop">
+      <b>PDF yaha drop karo ya click karke chuno</b>
+      <small>Annual report · GST notice · TDS circular · koi bhi finance PDF</small>
+    </div>
+    <input type="file" id="file" accept="application/pdf" hidden>
+    <div class="samples" id="samples"></div>
+    <div id="docInfo"></div>
+  </section>
+
+  <section class="card">
+    <h3>2 · Sawaal poochho</h3>
+    <div id="chat"></div>
+    <form class="askrow" id="askForm">
+      <input id="question" placeholder="Pehle document chuno…" disabled autocomplete="off">
+      <button class="primary" id="askBtn" disabled>Poochho</button>
+    </form>
+    <p class="hint" id="hints"></p>
+  </section>
+  </div>
+
+  <div id="tabCompare" hidden>
+  <section class="card">
+    <h3>Compare · Do document side by side</h3>
+    <div class="cmpgrid">
+      <div>
+        <label>Document A (purana saal)</label>
+        <select id="cmpSampleA"></select>
+        <input type="file" id="cmpFileA" accept="application/pdf">
+      </div>
+      <div>
+        <label>Document B (naya saal)</label>
+        <select id="cmpSampleB"></select>
+        <input type="file" id="cmpFileB" accept="application/pdf">
+      </div>
+    </div>
+    <button class="primary" id="cmpBtn">Compare karo</button>
+    <p class="hint">Sample ready hai: Annual Report FY 2024-25 vs FY 2025-26.
+       Apni PDF bhi upar se chun sakte ho. Har number ke saath page proof milega.</p>
+    <div id="cmpResult"></div>
+  </section>
+
+  <section class="card">
+    <h3>Compare sawaal · Ek sawaal, dono document se jawab</h3>
+    <div id="cmpChat"></div>
+    <form class="askrow" id="cmpAskForm">
+      <input id="cmpQuestion" placeholder="Pehle upar Compare karo…" disabled autocomplete="off">
+      <button class="primary" id="cmpAskBtn" disabled>Poochho</button>
+    </form>
+    <p class="hint">Try karo:
+      <a onclick="cmpExample(this)">What was the total revenue and net profit of the company?</a> ·
+      <a onclick="cmpExample(this)">Dono saal me company ka munafa kitna tha?</a> ·
+      <a onclick="cmpExample(this)">What are the main risk factors?</a></p>
+  </section>
+  </div>
+</main>
+
+<script>
+let docId = null;
+const $ = id => document.getElementById(id);
+const chat = $("chat");
+
+async function loadSamples(){
+  const {samples} = await (await fetch("/samples")).json();
+  $("samples").innerHTML = samples.map(s =>
+    `<button onclick="useSample('${s.name}')">${s.label} (sample)</button>`).join("");
+  const options = samples.map(s =>
+    `<option value="${s.name}">${s.label} (sample)</option>`).join("");
+  $("cmpSampleA").innerHTML = options;
+  $("cmpSampleB").innerHTML = options;
+  $("cmpSampleA").value = "annual-report-fy25-sample.pdf";
+  $("cmpSampleB").value = "annual-report-sample.pdf";
+}
+loadSamples();
+
+function setDoc(d){
+  docId = d.doc_id;
+  const info = $("docInfo");
+  info.style.display = "flex";
+  info.innerHTML = `📄 <b>${d.name}</b> · ${d.pages} pages · ${d.chunks} tukde index hue`;
+  $("question").disabled = false;
+  $("askBtn").disabled = false;
+  $("question").placeholder = "Sawaal likho — Hindi ya English me…";
+  $("question").focus();
+  $("hints").innerHTML = "Try karo: " + [
+    "What was the total revenue?",
+    "कंपनी का मुनाफा कितना था?",
+    "What are the main risk factors?",
+    "Reply ki last date kya hai?",
+  ].map(q => `<a onclick="askExample(this)">${q}</a>`).join(" · ");
+  chat.innerHTML = "";
+  addBot(`Document ready hai: <b>${d.name}</b> (${d.pages} pages). Ab sawaal poochho.`);
+}
+
+async function useSample(name){
+  const r = await fetch("/samples/" + name, {method:"POST"});
+  setDoc(await r.json());
+}
+
+async function upload(file){
+  if(!file) return;
+  const fd = new FormData(); fd.append("file", file);
+  const r = await fetch("/upload", {method:"POST", body:fd});
+  const d = await r.json();
+  if(!r.ok){ alert(d.detail || "Upload fail hua."); return; }
+  setDoc(d);
+}
+$("drop").onclick = () => $("file").click();
+$("file").onchange = e => upload(e.target.files[0]);
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over");
+                          upload(e.dataTransfer.files[0]); };
+
+function addUser(text){
+  chat.insertAdjacentHTML("beforeend",
+    `<div class="msg user">${text.replace(/</g,"&lt;")}</div>`);
+  chat.lastElementChild.scrollIntoView({behavior:"smooth", block:"end"});
+}
+function addBot(html, extra=""){
+  chat.insertAdjacentHTML("beforeend",
+    `<div class="msg bot">${html}${extra}</div>`);
+  chat.lastElementChild.scrollIntoView({behavior:"smooth", block:"end"});
+  return chat.lastElementChild;
+}
+function askExample(a){ $("question").value = a.textContent; $("askForm").requestSubmit(); }
+
+$("askForm").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("question").value.trim();
+  if(!q || !docId) return;
+  $("question").value = "";
+  addUser(q);
+  const thinking = addBot("Document me dhoondh raha hoon…");
+  try{
+    const r = await fetch("/ask", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({doc_id: docId, question: q})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || "Kuch galat hua.");
+    let html = d.answer.replace(/</g,"&lt;");
+    if(d.citations.length){
+      html += `<div class="chips">` + d.citations.map((c,i) =>
+        `<button class="chip" onclick="toggleSnippet(this)">📄 Page ${c.page} · proof dekho</button>`
+      ).join("") + `</div>` + d.citations.map(c =>
+        `<div class="snippet"><b>${c.document} — Page ${c.page}:</b><br>“${c.snippet.replace(/</g,"&lt;")}”</div>`
+      ).join("");
+    }
+    html += `<div class="meta">⚡ ${d.response_ms} ms · confidence ${d.confidence}</div>`;
+    thinking.innerHTML = html;
+    if(!d.found) thinking.classList.add("notfound");
+  }catch(err){
+    thinking.textContent = "Error: " + err.message;
+    thinking.classList.add("notfound");
+  }
+};
+function toggleSnippet(btn){
+  const chips = btn.parentElement;
+  const idx = [...chips.children].indexOf(btn);
+  const snippets = chips.parentElement.querySelectorAll(".snippet");
+  snippets[idx].classList.toggle("open");
+}
+
+// ---------------- Compare mode (Hissa 2) ----------------
+let cmpDocA = null, cmpDocB = null;   // upload ki hui PDF ke doc_id
+let cmpReadyA = null, cmpReadyB = null; // compare ke liye taiyaar doc_id
+
+function showTab(name){
+  $("tabAsk").hidden = name !== "ask";
+  $("tabCompare").hidden = name !== "compare";
+  $("tabBtnAsk").classList.toggle("active", name === "ask");
+  $("tabBtnCompare").classList.toggle("active", name === "compare");
+}
+
+async function uploadForCompare(file){
+  const fd = new FormData(); fd.append("file", file);
+  const r = await fetch("/upload", {method:"POST", body:fd});
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.detail || "Upload fail hua.");
+  return d.doc_id;
+}
+$("cmpFileA").onchange = async e => { cmpDocA = await uploadForCompare(e.target.files[0]); };
+$("cmpFileB").onchange = async e => { cmpDocB = await uploadForCompare(e.target.files[0]); };
+$("cmpSampleA").onchange = () => { cmpDocA = null; $("cmpFileA").value = ""; };
+$("cmpSampleB").onchange = () => { cmpDocB = null; $("cmpFileB").value = ""; };
+
+async function loadSampleId(name){
+  const r = await fetch("/samples/" + name, {method:"POST"});
+  return (await r.json()).doc_id;
+}
+
+const fmt = v => v == null ? "—" :
+  v.toLocaleString("en-IN", {maximumFractionDigits: 2});
+
+function sideCell(side){
+  if(!side) return `<td class="num">—</td>`;
+  return `<td class="num">${fmt(side.value)}
+    <div><button class="chip" onclick="this.nextElementSibling.classList.toggle('open')">
+      📄 Page ${side.page} · proof</button>
+    <div class="snippet">“${side.snippet.replace(/</g,"&lt;")}”</div></div></td>`;
+}
+
+$("cmpBtn").onclick = async () => {
+  $("cmpBtn").disabled = true;
+  $("cmpResult").innerHTML = "<p class='hint'>Dono document padh raha hoon…</p>";
+  try{
+    cmpReadyA = cmpDocA || await loadSampleId($("cmpSampleA").value);
+    cmpReadyB = cmpDocB || await loadSampleId($("cmpSampleB").value);
+    const r = await fetch("/compare", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({doc_id_a: cmpReadyA, doc_id_b: cmpReadyB})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || "Compare fail hua.");
+    if(!d.rows.length){
+      $("cmpResult").innerHTML =
+        "<p class='hint'>In documents ki table me pehchane jaane wale metrics nahi mile. " +
+        "Chat me sawaal phir bhi poochh sakte ho.</p>";
+      return;
+    }
+    const rows = d.rows.map(row => {
+      const arrow = row.direction === "up" ? "▲" :
+                    row.direction === "down" ? "▼" : "■";
+      const badge = row.change_pct == null ? "—" :
+        `<span class="badge ${row.direction === "flat" ? "flat" : row.good ? "good" : "bad"}">
+           ${arrow} ${Math.abs(row.change_pct)}%</span>
+         <div class="unit">${row.change_abs > 0 ? "+" : ""}${fmt(row.change_abs)} ${row.unit}</div>`;
+      return `<tr><td>${row.label}<div class="unit">${row.unit}</div></td>
+        ${sideCell(row.a)}${sideCell(row.b)}<td>${badge}</td></tr>`;
+    }).join("");
+    $("cmpResult").innerHTML =
+      `<table class="cmp"><tr><th>Metric</th><th>A · ${d.a.name}</th>
+       <th>B · ${d.b.name}</th><th>Farak</th></tr>${rows}</table>
+       <div class="meta">⚡ ${d.response_ms} ms · har number table se, page proof ke saath</div>`;
+    $("cmpQuestion").disabled = false;
+    $("cmpAskBtn").disabled = false;
+    $("cmpQuestion").placeholder = "Ek sawaal, jawab dono saal se…";
+  }catch(err){
+    $("cmpResult").innerHTML = "<p class='hint'>Error: " + err.message + "</p>";
+  }finally{ $("cmpBtn").disabled = false; }
+};
+
+function cmpExample(a){ $("cmpQuestion").value = a.textContent;
+                       $("cmpAskForm").requestSubmit(); }
+
+$("cmpAskForm").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("cmpQuestion").value.trim();
+  if(!q || !cmpReadyA) return;
+  $("cmpQuestion").value = "";
+  const box = $("cmpChat");
+  box.insertAdjacentHTML("beforeend",
+    `<div class="msg user" style="margin:0 0 12px auto">${q.replace(/</g,"&lt;")}</div>
+     <div class="msg bot" style="margin-bottom:16px">Dono document me dhoondh raha hoon…</div>`);
+  const thinking = box.lastElementChild;
+  try{
+    const r = await fetch("/compare/ask", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({doc_id_a: cmpReadyA, doc_id_b: cmpReadyB, question: q})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || "Kuch galat hua.");
+    let html = d.answer.replace(/</g,"&lt;").replace(/\n\n/g,"<br><br>");
+    if(d.citations.length){
+      html += `<div class="chips">` + d.citations.map(c =>
+        `<button class="chip" onclick="toggleSnippet(this)">📄 ${c.document} · Page ${c.page}</button>`
+      ).join("") + `</div>` + d.citations.map(c =>
+        `<div class="snippet"><b>${c.document} — Page ${c.page}:</b><br>“${c.snippet.replace(/</g,"&lt;")}”</div>`
+      ).join("");
+    }
+    html += `<div class="meta">⚡ ${d.response_ms} ms · confidence ${d.confidence}</div>`;
+    thinking.innerHTML = html;
+    if(!d.found) thinking.classList.add("notfound");
+  }catch(err){
+    thinking.textContent = "Error: " + err.message;
+    thinking.classList.add("notfound");
+  }
+  thinking.scrollIntoView({behavior:"smooth", block:"end"});
+};
+</script>
+</body>
+</html>

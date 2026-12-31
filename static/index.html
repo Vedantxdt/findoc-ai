@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinDoc AI — Document se jawab, proof ke saath</title>
+<title>FinDoc AI — Answers from your documents, with page proof</title>
 <style>
   :root{
     --bg:#0a0a0a; --surface:#111; --text:#ededed; --muted:#a1a1a1;
@@ -96,28 +96,28 @@
 <header>
   <div class="logo">F</div>
   <h1>FinDoc AI</h1>
-  <span>Document se jawab, page proof ke saath</span>
+  <span>Answers from your documents, with page proof</span>
 </header>
 
 <main>
   <section class="hero">
-    <h2>Annual report, GST notice,<br>TDS circular — poochho, proof ke saath jawab pao.</h2>
-    <p>PDF upload karo ya sample try karo. Sawaal Hindi ya English me poochho.
-       Jawab sirf document se aayega, page number ke proof ke saath.
-       Document me nahi hai, to saaf bolega nahi mila.</p>
+    <h2>Annual reports, GST notices,<br>TDS circulars — ask, and get answers with proof.</h2>
+    <p>Upload a PDF or try a sample document. Ask in Hindi or English.
+       Every answer comes only from the document, with page-number proof.
+       If the answer is not in the document, it says so clearly. It never guesses.</p>
   </section>
 
   <nav class="tabs">
-    <button id="tabBtnAsk" class="active" onclick="showTab('ask')">Sawaal Jawab</button>
-    <button id="tabBtnCompare" onclick="showTab('compare')">Compare · Do Saal</button>
+    <button id="tabBtnAsk" class="active" onclick="showTab('ask')">Ask</button>
+    <button id="tabBtnCompare" onclick="showTab('compare')">Compare · Two Years</button>
   </nav>
 
   <div id="tabAsk">
   <section class="card">
-    <h3>1 · Document chuno</h3>
+    <h3>1 · Choose a document</h3>
     <div class="drop" id="drop">
-      <b>PDF yaha drop karo ya click karke chuno</b>
-      <small>Annual report · GST notice · TDS circular · koi bhi finance PDF</small>
+      <b>Drop a PDF here, or click to browse</b>
+      <small>Annual report · GST notice · TDS circular · any finance PDF</small>
     </div>
     <input type="file" id="file" accept="application/pdf" hidden>
     <div class="samples" id="samples"></div>
@@ -125,11 +125,11 @@
   </section>
 
   <section class="card">
-    <h3>2 · Sawaal poochho</h3>
+    <h3>2 · Ask a question</h3>
     <div id="chat"></div>
     <form class="askrow" id="askForm">
-      <input id="question" placeholder="Pehle document chuno…" disabled autocomplete="off">
-      <button class="primary" id="askBtn" disabled>Poochho</button>
+      <input id="question" placeholder="Choose a document first…" disabled autocomplete="off">
+      <button class="primary" id="askBtn" disabled>Ask</button>
     </form>
     <p class="hint" id="hints"></p>
   </section>
@@ -137,35 +137,35 @@
 
   <div id="tabCompare" hidden>
   <section class="card">
-    <h3>Compare · Do document side by side</h3>
+    <h3>Compare · Two documents side by side</h3>
     <div class="cmpgrid">
       <div>
-        <label>Document A (purana saal)</label>
+        <label>Document A (earlier year)</label>
         <select id="cmpSampleA"></select>
         <input type="file" id="cmpFileA" accept="application/pdf">
       </div>
       <div>
-        <label>Document B (naya saal)</label>
+        <label>Document B (later year)</label>
         <select id="cmpSampleB"></select>
         <input type="file" id="cmpFileB" accept="application/pdf">
       </div>
     </div>
-    <button class="primary" id="cmpBtn">Compare karo</button>
-    <p class="hint">Sample ready hai: Annual Report FY 2024-25 vs FY 2025-26.
-       Apni PDF bhi upar se chun sakte ho. Har number ke saath page proof milega.</p>
+    <button class="primary" id="cmpBtn">Compare</button>
+    <p class="hint">Samples are ready: Annual Report FY 2024-25 vs FY 2025-26.
+       You can also upload your own PDFs above. Every number comes with page proof.</p>
     <div id="cmpResult"></div>
   </section>
 
   <section class="card">
-    <h3>Compare sawaal · Ek sawaal, dono document se jawab</h3>
+    <h3>Compare question · One question, answers from both documents</h3>
     <div id="cmpChat"></div>
     <form class="askrow" id="cmpAskForm">
-      <input id="cmpQuestion" placeholder="Pehle upar Compare karo…" disabled autocomplete="off">
-      <button class="primary" id="cmpAskBtn" disabled>Poochho</button>
+      <input id="cmpQuestion" placeholder="Run Compare above first…" disabled autocomplete="off">
+      <button class="primary" id="cmpAskBtn" disabled>Ask</button>
     </form>
-    <p class="hint">Try karo:
+    <p class="hint">Try:
       <a onclick="cmpExample(this)">What was the total revenue and net profit of the company?</a> ·
-      <a onclick="cmpExample(this)">Dono saal me company ka munafa kitna tha?</a> ·
+      <a onclick="cmpExample(this)">How did net profit change between the two years?</a> ·
       <a onclick="cmpExample(this)">What are the main risk factors?</a></p>
   </section>
   </div>
@@ -193,28 +193,28 @@ function setDoc(d){
   docId = d.doc_id;
   const info = $("docInfo");
   info.style.display = "flex";
-  info.innerHTML = `📄 <b>${d.name}</b> · ${d.pages} pages · ${d.chunks} tukde index hue`;
+  info.innerHTML = `📄 <b>${d.name}</b> · ${d.pages} pages · ${d.chunks} chunks indexed`;
   $("question").disabled = false;
   $("askBtn").disabled = false;
-  $("question").placeholder = "Sawaal likho — Hindi ya English me…";
+  $("question").placeholder = "Ask in Hindi or English…";
   $("question").focus();
-  $("hints").innerHTML = "Try karo: " + [
+  $("hints").innerHTML = "Try: " + [
     "What was the total revenue?",
-    "कंपनी का मुनाफा कितना था?",
+    "What was the net profit of the company?",
     "What are the main risk factors?",
-    "Reply ki last date kya hai?",
+    "What is the last date to reply?",
   ].map(q => `<a onclick="askExample(this)">${q}</a>`).join(" · ");
   chat.innerHTML = "";
-  addBot(`Document ready hai: <b>${d.name}</b> (${d.pages} pages). Ab sawaal poochho.`);
+  addBot(`Document ready: <b>${d.name}</b> (${d.pages} pages). Ask your question in Hindi or English.`);
 }
 
 async function useSample(name){
   try{
     const r = await fetch("/load-sample/" + name, {method:"POST"});
     const d = await r.json();
-    if(!r.ok) throw new Error(d.detail || "Sample load fail hua.");
+    if(!r.ok) throw new Error(d.detail || "Sample failed to load.");
     setDoc(d);
-  }catch(e){ alert("Sample load nahi hua: " + e.message); }
+  }catch(e){ alert("Could not load the sample: " + e.message); }
 }
 
 async function upload(file){
@@ -222,7 +222,7 @@ async function upload(file){
   const fd = new FormData(); fd.append("file", file);
   const r = await fetch("/upload", {method:"POST", body:fd});
   const d = await r.json();
-  if(!r.ok){ alert(d.detail || "Upload fail hua."); return; }
+  if(!r.ok){ alert(d.detail || "Upload failed."); return; }
   setDoc(d);
 }
 $("drop").onclick = () => $("file").click();
@@ -251,17 +251,17 @@ $("askForm").onsubmit = async e => {
   if(!q || !docId) return;
   $("question").value = "";
   addUser(q);
-  const thinking = addBot("Document me dhoondh raha hoon…");
+  const thinking = addBot("Searching the document…");
   try{
     const r = await fetch("/ask", {method:"POST",
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({doc_id: docId, question: q})});
     const d = await r.json();
-    if(!r.ok) throw new Error(d.detail || "Kuch galat hua.");
+    if(!r.ok) throw new Error(d.detail || "Something went wrong.");
     let html = d.answer.replace(/</g,"&lt;");
     if(d.citations.length){
       html += `<div class="chips">` + d.citations.map((c,i) =>
-        `<button class="chip" onclick="toggleSnippet(this)">📄 Page ${c.page} · proof dekho</button>`
+        `<button class="chip" onclick="toggleSnippet(this)">📄 Page ${c.page} · view proof</button>`
       ).join("") + `</div>` + d.citations.map(c =>
         `<div class="snippet"><b>${c.document} — Page ${c.page}:</b><br>“${c.snippet.replace(/</g,"&lt;")}”</div>`
       ).join("");
@@ -281,9 +281,9 @@ function toggleSnippet(btn){
   snippets[idx].classList.toggle("open");
 }
 
-// ---------------- Compare mode (Hissa 2) ----------------
-let cmpDocA = null, cmpDocB = null;   // upload ki hui PDF ke doc_id
-let cmpReadyA = null, cmpReadyB = null; // compare ke liye taiyaar doc_id
+// ---------------- Compare mode ----------------
+let cmpDocA = null, cmpDocB = null;   // doc_id of uploaded PDFs
+let cmpReadyA = null, cmpReadyB = null; // doc_ids ready for compare
 
 function showTab(name){
   $("tabAsk").hidden = name !== "ask";
@@ -296,7 +296,7 @@ async function uploadForCompare(file){
   const fd = new FormData(); fd.append("file", file);
   const r = await fetch("/upload", {method:"POST", body:fd});
   const d = await r.json();
-  if(!r.ok) throw new Error(d.detail || "Upload fail hua.");
+  if(!r.ok) throw new Error(d.detail || "Upload failed.");
   return d.doc_id;
 }
 $("cmpFileA").onchange = async e => { cmpDocA = await uploadForCompare(e.target.files[0]); };
@@ -307,7 +307,7 @@ $("cmpSampleB").onchange = () => { cmpDocB = null; $("cmpFileB").value = ""; };
 async function loadSampleId(name){
   const r = await fetch("/load-sample/" + name, {method:"POST"});
   const d = await r.json();
-  if(!r.ok) throw new Error(d.detail || "Sample load fail hua: " + name);
+  if(!r.ok) throw new Error(d.detail || "Sample failed to load: " + name);
   return d.doc_id;
 }
 
@@ -324,7 +324,7 @@ function sideCell(side){
 
 $("cmpBtn").onclick = async () => {
   $("cmpBtn").disabled = true;
-  $("cmpResult").innerHTML = "<p class='hint'>Dono document padh raha hoon…</p>";
+  $("cmpResult").innerHTML = "<p class='hint'>Reading both documents…</p>";
   try{
     cmpReadyA = cmpDocA || await loadSampleId($("cmpSampleA").value);
     cmpReadyB = cmpDocB || await loadSampleId($("cmpSampleB").value);
@@ -332,11 +332,11 @@ $("cmpBtn").onclick = async () => {
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({doc_id_a: cmpReadyA, doc_id_b: cmpReadyB})});
     const d = await r.json();
-    if(!r.ok) throw new Error(d.detail || "Compare fail hua.");
+    if(!r.ok) throw new Error(d.detail || "Compare failed.");
     if(!d.rows.length){
       $("cmpResult").innerHTML =
-        "<p class='hint'>In documents ki table me pehchane jaane wale metrics nahi mile. " +
-        "Chat me sawaal phir bhi poochh sakte ho.</p>";
+        "<p class='hint'>No recognisable metrics were found in the tables of these documents. " +
+        "You can still ask questions in the compare chat below.</p>";
       return;
     }
     const rows = d.rows.map(row => {
@@ -351,11 +351,11 @@ $("cmpBtn").onclick = async () => {
     }).join("");
     $("cmpResult").innerHTML =
       `<table class="cmp"><tr><th>Metric</th><th>A · ${d.a.name}</th>
-       <th>B · ${d.b.name}</th><th>Farak</th></tr>${rows}</table>
-       <div class="meta">⚡ ${d.response_ms} ms · har number table se, page proof ke saath</div>`;
+       <th>B · ${d.b.name}</th><th>Change</th></tr>${rows}</table>
+       <div class="meta">⚡ ${d.response_ms} ms · every number from the table, with page proof</div>`;
     $("cmpQuestion").disabled = false;
     $("cmpAskBtn").disabled = false;
-    $("cmpQuestion").placeholder = "Ek sawaal, jawab dono saal se…";
+    $("cmpQuestion").placeholder = "One question, answers from both years…";
   }catch(err){
     $("cmpResult").innerHTML = "<p class='hint'>Error: " + err.message + "</p>";
   }finally{ $("cmpBtn").disabled = false; }
@@ -372,14 +372,14 @@ $("cmpAskForm").onsubmit = async e => {
   const box = $("cmpChat");
   box.insertAdjacentHTML("beforeend",
     `<div class="msg user" style="margin:0 0 12px auto">${q.replace(/</g,"&lt;")}</div>
-     <div class="msg bot" style="margin-bottom:16px">Dono document me dhoondh raha hoon…</div>`);
+     <div class="msg bot" style="margin-bottom:16px">Searching both documents…</div>`);
   const thinking = box.lastElementChild;
   try{
     const r = await fetch("/compare/ask", {method:"POST",
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({doc_id_a: cmpReadyA, doc_id_b: cmpReadyB, question: q})});
     const d = await r.json();
-    if(!r.ok) throw new Error(d.detail || "Kuch galat hua.");
+    if(!r.ok) throw new Error(d.detail || "Something went wrong.");
     let html = d.answer.replace(/</g,"&lt;").replace(/\n\n/g,"<br><br>");
     if(d.citations.length){
       html += `<div class="chips">` + d.citations.map(c =>
